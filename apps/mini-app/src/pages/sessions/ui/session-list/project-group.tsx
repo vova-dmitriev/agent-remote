@@ -17,7 +17,7 @@ export function ProjectGroup({ group, open, awaiting, onToggle, onSelect }: Proj
     <div data-testid={SESSIONS_PAGE_IDS.group} data-group={group.key} data-open={open}>
       <Button
         variant="ghost"
-        className="sticky top-0 z-10 h-auto w-full justify-start gap-[6px] rounded-none bg-background py-[8px] has-[>svg]:px-[4px] text-left text-[13px] font-semibold"
+        className="sticky top-0 z-10 h-auto w-full justify-start gap-[8px] rounded-none bg-background py-[8px] has-[>svg]:px-[4px] text-left text-[13px] font-medium"
         aria-expanded={open}
         title={pinned ? undefined : group.key}
         data-testid={SESSIONS_PAGE_IDS.groupToggle}
@@ -29,7 +29,7 @@ export function ProjectGroup({ group, open, awaiting, onToggle, onSelect }: Proj
           {group.sessions.length}
         </span>
         {open ? null : (
-          <span className="ml-auto flex items-center gap-[6px]">
+          <span className="ml-auto flex items-center gap-[8px]">
             <UnreadBadge count={unread} />
             {waiting ? <SessionStatusDot session={waiting} awaitingInput /> : null}
           </span>

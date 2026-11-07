@@ -11,11 +11,11 @@ export function SignInPage() {
 
   return (
     <section
-      className="px-[20px] pt-[65px] pb-[90px] text-center phone:px-0 phone:pt-[45px] phone:pb-[60px]"
+      className="px-[20px] pt-[64px] pb-[90px] text-center phone:px-0 phone:pt-[44px] phone:pb-[60px]"
       data-testid={SIGN_IN_IDS.root}
     >
       <Sparkles className="mx-auto mb-8 size-12 text-primary" aria-hidden="true" />
-      <h1 className="text-[35px] leading-[1.45] phone:text-[28px]" data-testid={SIGN_IN_IDS.title}>
+      <h1 className="text-[34px] leading-[1.45] phone:text-[28px]" data-testid={SIGN_IN_IDS.title}>
         {t("signInTitle")}
         <br />
         {t("signInSubtitle")}

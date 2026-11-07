@@ -21,7 +21,7 @@ export function SessionsPage({ sessions, connected, loading, onSelect, onLoadPag
     <section data-testid={SESSIONS_PAGE_IDS.root}>
       <div className="py-[10px]">
         <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <h1 className="text-[26px] tracking-[-0.8px]" data-testid={SESSIONS_PAGE_IDS.title}>
+          <h1 className="text-[24px]" data-testid={SESSIONS_PAGE_IDS.title}>
             {t("sessionsTitle")}
           </h1>
           {creation}

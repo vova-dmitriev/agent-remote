@@ -36,7 +36,7 @@ export function FileView({ sessionId, path, status, file, error, onBack, onRetry
           <ArrowLeft aria-hidden="true" size={20} />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[18px] session:text-[16px]">{fileName(path)}</h1>
+          <h1 className="truncate text-[20px] session:text-[16px]">{fileName(path)}</h1>
           <p className="truncate font-mono text-[11px] text-muted-foreground" title={path} data-testid={FILE_VIEW_IDS.path}>
             {path}
           </p>

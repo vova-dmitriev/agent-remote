@@ -5,7 +5,7 @@ export const accountsEN = {
   accountsHint: "Manage separate accounts on your Mac. Credentials stay on that Mac.",
   accountsRoutingHint:
     "Preferred accounts are saved for upcoming session routing. Existing chats and new-session launches do not switch accounts yet.",
-  accountsEmpty: "No accounts connected yet.",
+  accountsEmpty: "No accounts connected yet",
   accountsBack: "Back to sessions",
   accountsRefresh: "Refresh accounts",
   accountsLoading: "Loading accounts…",
@@ -43,7 +43,7 @@ export const accountsEN = {
   accountsFailed: "Operation failed",
   accountsUnknown: "Check the operation before retrying",
   accountsIdentity: "Verified account",
-  accountsQuotaUnknown: "Usage limits are not available yet.",
+  accountsQuotaUnknown: "Usage limits are not available yet",
   accountsClaudeUnsupported: "Claude account management is not implemented yet. Subscriptions and API keys cannot be connected here yet.",
   accountsAddKey: "Add or replace API key",
   accountsKeyLabel: "API key",

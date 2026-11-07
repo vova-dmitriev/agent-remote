@@ -10,12 +10,12 @@ test('language choice updates signed-out UI and survives a reload', async ({ pag
 
   await page.goto('/');
   await chooseLanguage(page, 'en');
-  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac.');
+  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac');
   await expect(page.getByTestId(LANGUAGE_SWITCHER_IDS.trigger)).toHaveAttribute('data-value', 'en');
   await page.reload();
-  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac.');
+  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac');
   await chooseLanguage(page, 'ru');
-  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Работа остаётся на Mac.');
+  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Работа остаётся на Mac');
 });
 
 test('language switching still works when local storage is unavailable', async ({ page }) => {
@@ -33,7 +33,7 @@ test('language switching still works when local storage is unavailable', async (
 
   await page.goto('/');
   await chooseLanguage(page, 'ru');
-  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Работа остаётся на Mac.');
+  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Работа остаётся на Mac');
   await chooseLanguage(page, 'en');
-  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac.');
+  await expect(page.getByTestId(SIGN_IN_IDS.title)).toContainText('Work stays on your Mac');
 });

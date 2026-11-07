@@ -9,7 +9,7 @@ export function ProviderFilter({ value, onChange }: ProviderFilterProps) {
 
   return (
     <div
-      className="mb-[8px] flex w-fit gap-[2px] rounded-[12px] bg-surface p-[3px]"
+      className="mb-[8px] flex w-fit gap-[2px] rounded-[12px] bg-surface p-[4px]"
       data-testid={SESSIONS_PAGE_IDS.filters}
       aria-label={t("sessionProvider")}
     >

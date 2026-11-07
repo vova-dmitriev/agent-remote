@@ -40,7 +40,7 @@ export function ToolActivityLine({ id, tool, detail }: ToolActivityLineProps) {
 
   return (
     <div
-      className="mb-[6px] flex min-w-0 items-center gap-[8px] rounded-[8px] border border-border bg-surface px-[10px] py-[6px] text-[12px] text-muted-foreground"
+      className="mb-[8px] flex min-w-0 items-center gap-[8px] rounded-[8px] border border-border bg-surface px-[10px] py-[6px] text-[12px] text-muted-foreground"
       data-testid={TOOL_ACTIVITY_IDS.root}
       data-message-id={id}
       data-tool-phase={tool.phase}

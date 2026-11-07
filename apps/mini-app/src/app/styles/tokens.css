@@ -100,8 +100,8 @@
   --color-code-toolbar: var(--markdown-code-toolbar);
   --color-inline-code: var(--markdown-inline-code);
   --color-syntax-string: var(--markdown-syntax-string);
-  --font-display: "Manrope", sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @theme {
   --animate-activity-spin: activity-spin 1.4s linear infinite;

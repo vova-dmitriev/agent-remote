@@ -18,4 +18,4 @@ export const statusToneClass = {
 } as const satisfies Record<SessionStatusTone, string>
 
 /** Session source line ("agent · model · source"); denser inside the compact session shell. */
-export const sourceTextClass = "text-[11px] tracking-[0.4px] text-muted-foreground session:text-[10px] session:tracking-normal"
+export const sourceTextClass = "text-[11px] tracking-[0.4px] text-muted-foreground session:text-[11px] session:tracking-normal"

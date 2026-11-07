@@ -30,6 +30,6 @@ export const usageRU = {
   usageClearFilter: "Сбросить фильтр",
   usageUnknown: "Неизвестно",
   usageImporting: "Читаю транскрипты: {{done}} из {{total}}",
-  usageEmpty: "За этот период агенты не работали.",
+  usageEmpty: "За этот период агенты не работали",
   usageRetry: "Повторить",
 } as const

@@ -39,7 +39,7 @@ export function SessionCard({ session, onSelect, awaitingInput = false, hideFold
           · {t(sourceNames[session.target.kind])}
         </span>
         <strong
-          className="col-span-full row-start-1 overflow-hidden text-[15px] leading-[20px] font-semibold text-ellipsis whitespace-nowrap"
+          className="col-span-full row-start-1 overflow-hidden text-[15px] leading-[20px] font-medium text-ellipsis whitespace-nowrap"
           data-testid={SESSION_CARD_IDS.title}
         >
           {session.pinned ? (

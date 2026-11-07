@@ -80,6 +80,6 @@ const promptFrameClass =
   "rounded-[24px] border border-input bg-surface py-[10px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:py-[6px]"
 
 const promptClass =
-  "max-h-[144px] min-h-[24px] resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 pr-[50px] pl-[15px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[60px] short:min-h-[20px] short:pr-[48px] short:pl-[13px] short:leading-[20px]"
+  "max-h-[144px] min-h-[24px] resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 pr-[50px] pl-[16px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[60px] short:min-h-[20px] short:pr-[48px] short:pl-[12px] short:leading-[20px]"
 
 const promptWithAttachmentsClass = "pl-[46px] short:pl-[40px]"

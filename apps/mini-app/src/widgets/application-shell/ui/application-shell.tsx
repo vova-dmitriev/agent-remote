@@ -61,4 +61,4 @@ const pageClass =
   "m-auto max-w-[820px] px-[18px] pt-[calc(10px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] phone:px-[14px]"
 
 const receiptClass =
-  "p-[16px] text-center text-[12px] text-primary session:my-[5px] session:max-h-[14dvh] session:flex-none session:overflow-y-auto session:px-[10px] session:py-[7px] session:text-[11px] session:short:my-[3px] session:short:max-h-[32px] session:short:px-[8px] session:short:py-[4px] session:short:text-[10px]"
+  "p-[16px] text-center text-[12px] text-primary session:my-[4px] session:max-h-[14dvh] session:flex-none session:overflow-y-auto session:px-[10px] session:py-[8px] session:text-[11px] session:short:my-[4px] session:short:max-h-[32px] session:short:px-[8px] session:short:py-[4px] session:short:text-[11px]"

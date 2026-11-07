@@ -38,7 +38,7 @@ export function SessionAvailability({ available }: SessionAvailabilityProps) {
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
-            className="z-[70] max-w-[min(240px,calc(100vw_-_24px))] rounded-[10px] border border-border bg-surface px-[12px] py-[9px] text-[12px] leading-[1.4] text-foreground shadow-[0_6px_24px_color-mix(in_srgb,var(--foreground)_12%,transparent)]"
+            className="z-[70] max-w-[min(240px,calc(100vw_-_24px))] rounded-[10px] border border-border bg-surface px-[12px] py-[8px] text-[12px] leading-[1.4] text-foreground shadow-[0_6px_24px_color-mix(in_srgb,var(--foreground)_12%,transparent)]"
             data-testid={SESSION_AVAILABILITY_IDS.details}
             aria-label={label}
             align="end"

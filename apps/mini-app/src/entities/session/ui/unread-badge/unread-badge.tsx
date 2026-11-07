@@ -16,7 +16,7 @@ export function UnreadBadge({ count, className }: UnreadBadgeProps) {
       data-testid={SESSION_CARD_IDS.unread}
       title={t("unreadReplies", { count: shown })}
       className={cn(
-        "inline-flex h-[16px] min-w-[16px] shrink-0 items-center justify-center rounded-full bg-primary px-[5px] text-[10px] leading-none font-semibold text-primary-foreground tabular-nums",
+        "inline-flex h-[16px] min-w-[16px] shrink-0 items-center justify-center rounded-full bg-primary px-[4px] text-[11px] leading-none font-medium text-primary-foreground tabular-nums",
         className,
       )}
     >

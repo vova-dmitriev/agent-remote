@@ -6,7 +6,7 @@ export type NoticeTone = (typeof NoticeTone)[keyof typeof NoticeTone]
 
 /** Inline notice block; inside the compact session shell it shrinks into a scrollable strip. */
 export const noticeVariants = cva(
-  "mb-[18px] rounded-[10px] px-[18px] py-[14px] text-[13px] session:my-[5px] session:max-h-[14dvh] session:flex-none session:overflow-y-auto session:px-[10px] session:py-[7px] session:text-[11px]",
+  "mb-[20px] rounded-[10px] px-[18px] py-[14px] text-[13px] session:my-[4px] session:max-h-[14dvh] session:flex-none session:overflow-y-auto session:px-[10px] session:py-[8px] session:text-[11px]",
   {
     variants: {
       tone: {

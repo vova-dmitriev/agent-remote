@@ -8,7 +8,7 @@ export function ChoiceList({ label, values, current, unavailable = [], disabled,
   const off = new Set(unavailable)
 
   return (
-    <div className="mt-[14px]" role="radiogroup" aria-label={label} data-testid={testId}>
+    <div className="mt-[16px]" role="radiogroup" aria-label={label} data-testid={testId}>
       <p className="mb-[4px] text-[12px] font-medium text-muted-foreground">{label}</p>
       {values.map((value) => (
         <Button

@@ -16,7 +16,7 @@ export function ChatSearch({ open, session, agent, onPick, onClose }: ChatSearch
   if (!open) return null
 
   return (
-    <div className="relative z-10 mb-[6px] grid gap-[4px]" data-testid={CHAT_SEARCH_IDS.root}>
+    <div className="relative z-10 mb-[8px] grid gap-[4px]" data-testid={CHAT_SEARCH_IDS.root}>
       <div className="relative">
         <Search
           aria-hidden="true"

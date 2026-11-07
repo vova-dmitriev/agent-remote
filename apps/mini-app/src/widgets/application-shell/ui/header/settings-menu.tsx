@@ -59,7 +59,7 @@ export function SettingsMenu({ onAccounts, onUsage, onRules, onLogout }: Setting
             </DropdownItem>
           ) : null}
           {onAccounts || onUsage || onRules || canLink ? (
-            <DropdownSeparator className="mx-[4px] my-[6px] h-px bg-border" data-testid={SHELL_IDS.settingsSeparator} />
+            <DropdownSeparator className="mx-[4px] my-[8px] h-px bg-border" data-testid={SHELL_IDS.settingsSeparator} />
           ) : null}
           <DropdownItem
             className={cn(menuItemClass, "text-danger data-[highlighted]:text-danger")}

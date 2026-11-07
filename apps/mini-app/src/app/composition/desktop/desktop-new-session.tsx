@@ -11,7 +11,7 @@ export function DesktopNewSession({ model }: DesktopPaneProps) {
 
   return (
     <section className="grid gap-[8px] py-[10px]" data-testid={DESKTOP_IDS.newSession}>
-      <h1 className="text-[26px] tracking-[-0.8px]">{t("newSession")}</h1>
+      <h1 className="text-[24px]">{t("newSession")}</h1>
       <p className={mutedTextClass}>{t("newSessionHint")}</p>
       <SessionCreation {...sessionCreationProps(model)} inline />
     </section>

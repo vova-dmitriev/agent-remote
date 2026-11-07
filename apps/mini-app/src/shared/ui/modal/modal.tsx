@@ -27,7 +27,7 @@ export function Modal({ open, title, onClose, testId, children }: ModalProps) {
         onClose()
       }}
     >
-      <h2 id={testId + "-title"} className="text-[16px] font-semibold">
+      <h2 id={testId + "-title"} className="text-[16px] font-medium">
         {title}
       </h2>
       {children}

@@ -27,7 +27,7 @@ export function ChoiceDropdown<Value extends string>({
           <Button
             type="button"
             variant="ghost"
-            className="h-[30px] gap-[6px] rounded-[10px] border border-border bg-surface px-[9px] py-0 has-[>svg]:px-[9px] text-[12px] font-medium text-foreground hover:bg-surface hover:text-foreground focus-visible:border-border data-[state=open]:border-primary dark:hover:bg-surface"
+            className="h-[30px] gap-[8px] rounded-[10px] border border-border bg-surface px-[8px] py-0 has-[>svg]:px-[8px] text-[12px] font-medium text-foreground hover:bg-surface hover:text-foreground focus-visible:border-border data-[state=open]:border-primary dark:hover:bg-surface"
             aria-label={label + ": " + triggerLabel}
             title={label + ": " + triggerLabel}
             data-testid={ids.trigger}
@@ -40,7 +40,7 @@ export function ChoiceDropdown<Value extends string>({
           </Button>
         </Menu.Trigger>
         <MenuContent data-testid={ids.panel}>
-          <Menu.Label className="px-[10px] pt-[5px] pb-[7px] text-[11px] font-medium text-muted-foreground">{label}</Menu.Label>
+          <Menu.Label className="px-[10px] pt-[4px] pb-[8px] text-[11px] font-medium text-muted-foreground">{label}</Menu.Label>
           <Menu.RadioGroup
             value={value}
             onValueChange={(next) => {

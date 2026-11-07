@@ -20,7 +20,7 @@ export function ShellHeader({ connection, onHome, onLogout, onAccounts, onUsage,
       {leading}
       <Button
         variant="link"
-        className="h-auto p-0 font-display text-[17px] font-extrabold tracking-[-1px] text-foreground no-underline hover:no-underline phone:text-[15px]"
+        className="h-auto p-0 font-display text-[17px] font-semibold text-foreground no-underline hover:no-underline phone:text-[15px]"
         data-testid={SHELL_IDS.home}
         onClick={onHome}
       >
@@ -29,7 +29,7 @@ export function ShellHeader({ connection, onHome, onLogout, onAccounts, onUsage,
       <span className={cn(connectionClass, online && "before:bg-status-ready")} data-testid={SHELL_IDS.connection}>
         {t(online ? ConnectionStatus.Online : connection === ConnectionStatus.Expired ? "loginRequired" : ConnectionStatus.Offline)}
       </span>
-      <div className="flex items-center gap-[8px] phone:gap-[3px] tiny:ml-auto">
+      <div className="flex items-center gap-[8px] phone:gap-[4px] tiny:ml-auto">
         {host.capabilities.fullTab ? (
           <Button variant="link" className={actionClass} data-testid={SHELL_IDS.openTab} onClick={() => void host.openFullTab?.()}>
             {t("extensionOpenFullTab")}
@@ -44,6 +44,6 @@ export function ShellHeader({ connection, onHome, onLogout, onAccounts, onUsage,
 }
 
 const connectionClass =
-  "ml-auto flex items-center gap-[4px] whitespace-nowrap rounded-full border border-border px-[7px] py-[4px] text-[10px] text-muted-foreground before:size-[6px] before:rounded-full before:bg-status-muted"
+  "ml-auto flex items-center gap-[4px] whitespace-nowrap rounded-full border border-border px-[8px] py-[4px] text-[11px] text-muted-foreground before:size-[6px] before:rounded-full before:bg-status-muted"
 
-const actionClass = "h-[28px] px-[5px] py-0 text-[11px]"
+const actionClass = "h-[28px] px-[4px] py-0 text-[11px]"

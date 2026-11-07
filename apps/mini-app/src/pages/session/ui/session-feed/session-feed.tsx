@@ -62,7 +62,7 @@ export function SessionFeed({
   return (
     <div className="relative isolate session:min-h-0 session:flex-1" data-testid={SESSION_FEED_IDS.frame} aria-busy={loading}>
       <div
-        className={cn(feedClass, showMessages && "py-0 pl-[47px] session:py-0")}
+        className={cn(feedClass, showMessages && "py-0 pl-[48px] session:py-0")}
         data-testid={SESSION_FEED_IDS.root}
         ref={scroll}
         style={covered ? { visibility: "hidden" } : undefined}
@@ -84,7 +84,7 @@ export function SessionFeed({
         </div>
       </div>
       {covered ? (
-        <div className="pointer-events-none absolute inset-0 p-[22px]">
+        <div className="pointer-events-none absolute inset-0 p-[24px]">
           <HistorySkeleton />
         </div>
       ) : null}
@@ -124,4 +124,4 @@ export function SessionFeed({
 const NO_OUTLINE: HistoryMessage[] = []
 
 const feedClass =
-  "h-[44dvh] min-h-[240px] overflow-y-auto overscroll-y-contain px-0 py-[22px] [overflow-anchor:none] [scrollbar-width:thin] phone:h-[40dvh] session:h-full session:min-h-0 session:py-[12px]"
+  "h-[44dvh] min-h-[240px] overflow-y-auto overscroll-y-contain px-0 py-[24px] [overflow-anchor:none] [scrollbar-width:thin] phone:h-[40dvh] session:h-full session:min-h-0 session:py-[12px]"

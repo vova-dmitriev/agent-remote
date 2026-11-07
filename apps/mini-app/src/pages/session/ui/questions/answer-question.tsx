@@ -13,7 +13,7 @@ export function AnswerQuestion({ request, disabled, answer }: AnswerQuestionProp
 
   return (
     <section
-      className="my-[6px] flex max-h-[min(calc(50dvh_-_12px),408px)] flex-col rounded-[12px] border border-border bg-surface p-[10px]"
+      className="my-[8px] flex max-h-[min(calc(50dvh_-_12px),408px)] flex-col rounded-[12px] border border-border bg-surface p-[10px]"
       data-testid={USER_INPUT_IDS.root}
       data-request-id={request.requestId}
     >

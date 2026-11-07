@@ -39,7 +39,7 @@ export function SidebarSearch({ query, inputRef, onQuery, onClear, onKeyDown }: 
           <X aria-hidden="true" size={13} />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border px-1 font-sans text-[10px] leading-4 text-muted-foreground">
+        <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border px-1 font-sans text-[11px] leading-4 text-muted-foreground">
           {t("sidebarShortcut")}
         </kbd>
       )}

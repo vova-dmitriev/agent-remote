@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react"
 import { PermissionDecision } from "@protocol"
 import { useTranslation } from "@/shared/lib/hooks"
 import { ruleLabel } from "@/entities/rule"
@@ -14,12 +15,16 @@ export function PermissionCard({ permission, disabled, decide }: PermissionCardP
 
   return (
     <section
-      className="my-[12px] rounded-[12px] border border-warning bg-surface p-[18px] session:my-[6px] session:p-[10px] session:short:my-[4px] session:short:p-[6px]"
+      className="my-[12px] rounded-[12px] border border-warning bg-surface p-[18px] session:my-[8px] session:p-[10px] session:short:my-[4px] session:short:p-[6px]"
       data-testid={PERMISSION_IDS.root}
       data-request-id={permission.requestId}
     >
       <div className={requestHeadingClass}>
-        <h2 className="text-[15px] session:short:text-[12px] session:short:leading-[1.25]" data-testid={PERMISSION_IDS.title}>
+        <h2
+          className="flex items-center gap-[8px] text-[15px] session:short:text-[12px] session:short:leading-[1.25]"
+          data-testid={PERMISSION_IDS.title}
+        >
+          {permission.rule ? <CircleAlert size={16} strokeWidth={1.5} className="shrink-0 text-warning" aria-hidden="true" /> : null}
           {permission.rule
             ? t("ruleStopTitle", { rule: ruleLabel(permission.rule, t) })
             : t("permissionTitle", { tool: permission.toolName })}
@@ -29,7 +34,7 @@ export function PermissionCard({ permission, disabled, decide }: PermissionCardP
         </span>
       </div>
       <pre
-        className="max-h-[150px] overflow-auto session:short:max-h-[24px] session:short:text-[10px] session:short:leading-[1.2]"
+        className="max-h-[150px] overflow-auto session:short:max-h-[24px] session:short:text-[11px] session:short:leading-[1.2]"
         data-testid={PERMISSION_IDS.input}
       >
         {permissionText(permission)}

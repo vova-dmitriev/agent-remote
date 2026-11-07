@@ -17,7 +17,7 @@ export function UsageRows({ section, title, rows, pick }: UsageRowsProps) {
 
   return (
     <section className="grid gap-[8px]" data-testid={USAGE_PAGE_IDS.section} data-section={section}>
-      <h2 className="text-[13px] font-semibold text-muted-foreground">{t(title)}</h2>
+      <h2 className="text-[13px] font-medium text-muted-foreground">{t(title)}</h2>
       <ul className="grid gap-[10px]">
         {shown.map((row) => {
           const tokens = totalTokens(row.tokens)
@@ -30,7 +30,7 @@ export function UsageRows({ section, title, rows, pick }: UsageRowsProps) {
               <div
                 className={cn(
                   "flex items-baseline gap-[12px] text-left text-[13px]",
-                  pickable && "-mx-[6px] rounded-[6px] px-[6px] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+                  pickable && "-mx-[8px] rounded-[6px] px-[6px] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
                   pickable && row.key === pick.picked && "bg-highlight-subtle",
                 )}
                 {...(pickable

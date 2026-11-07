@@ -25,7 +25,7 @@ export function RulesPage({ deviceId, online, session, onBack }: RulesPageProps)
         <Button data-testid={RULES_PAGE_IDS.back} variant="ghost" size="icon" onClick={onBack} aria-label={t("accountsBack")}>
           <ArrowLeft />
         </Button>
-        <h1 className="flex-1 text-[22px] tracking-[-0.5px]">{t("rulesTitle")}</h1>
+        <h1 className="flex-1 text-[24px]">{t("rulesTitle")}</h1>
       </div>
       {page.view.isError ? (
         <p className="text-[13px]" data-testid={RULES_PAGE_IDS.failed}>
@@ -38,7 +38,7 @@ export function RulesPage({ deviceId, online, session, onBack }: RulesPageProps)
           {t("rulesNoProjects")}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-[6px]" role="tablist" aria-label={t("rulesTitle")}>
+      <div className="flex flex-wrap gap-[8px]" role="tablist" aria-label={t("rulesTitle")}>
         {page.tabs.map((tab) => (
           <Button
             key={tab.id}

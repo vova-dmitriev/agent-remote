@@ -7,7 +7,7 @@ export const accountsRU: Record<keyof typeof accountsEN, string> = {
   accountsHint: "Управляй отдельными аккаунтами на Mac. Ключи и данные входа остаются на нём.",
   accountsRoutingHint:
     "Предпочтительный аккаунт сохраняется для будущего выбора при запуске. Текущие чаты и запуск новых сессий пока не переключают аккаунты.",
-  accountsEmpty: "Пока нет подключённых аккаунтов.",
+  accountsEmpty: "Пока нет подключённых аккаунтов",
   accountsBack: "К списку сессий",
   accountsRefresh: "Обновить аккаунты",
   accountsLoading: "Загрузка аккаунтов…",
@@ -45,7 +45,7 @@ export const accountsRU: Record<keyof typeof accountsEN, string> = {
   accountsFailed: "Ошибка операции",
   accountsUnknown: "Проверь операцию перед повторной отправкой",
   accountsIdentity: "Подтверждённый аккаунт",
-  accountsQuotaUnknown: "Данные о лимитах пока недоступны.",
+  accountsQuotaUnknown: "Данные о лимитах пока недоступны",
   accountsClaudeUnsupported: "Управление аккаунтами Claude ещё не реализовано. Подписки и API-ключи пока нельзя подключить здесь.",
   accountsAddKey: "Добавить или заменить API-ключ",
   accountsKeyLabel: "API-ключ",

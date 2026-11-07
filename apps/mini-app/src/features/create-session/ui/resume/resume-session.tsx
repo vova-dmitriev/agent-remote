@@ -17,7 +17,7 @@ export function ResumeSession({ session, online, onResume }: ResumeSessionProps)
   if (sourceObserved(session) || !id || !session.cwd || !onResume) return null
 
   return (
-    <div className="flex flex-none flex-col items-center gap-[6px] py-[8px]">
+    <div className="flex flex-none flex-col items-center gap-[8px] py-[8px]">
       <Button
         type="button"
         variant="outline"

@@ -38,7 +38,7 @@ export function AttachmentPicker({ model, disabled }: AttachmentPickerProps) {
         <Paperclip aria-hidden="true" size={18} />
       </Button>
       {model.items.length ? (
-        <div className="mb-[6px] flex max-h-[104px] min-w-0 gap-[6px] overflow-x-auto">
+        <div className="mb-[8px] flex max-h-[104px] min-w-0 gap-[8px] overflow-x-auto">
           {model.items.map((item) => (
             <PendingAttachmentChip
               key={item.id}
@@ -51,7 +51,7 @@ export function AttachmentPicker({ model, disabled }: AttachmentPickerProps) {
         </div>
       ) : null}
       {model.error ? (
-        <p className="mb-[6px] basis-full text-[12px]" role="alert" data-testid={UPLOAD_IDS.error}>
+        <p className="mb-[8px] basis-full text-[12px]" role="alert" data-testid={UPLOAD_IDS.error}>
           {feedbackText(model.error, t)}
         </p>
       ) : null}

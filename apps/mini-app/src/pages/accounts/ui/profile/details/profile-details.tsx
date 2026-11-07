@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react"
 import { ProfileStatus } from "@protocol"
 import { useTranslation } from "@/shared/lib/hooks"
 import { PROFILE_CARD_IDS } from "@/pages/accounts/config/profile/test-ids"
@@ -9,8 +10,17 @@ export function ProfileDetails({ profile, children }: ProfileDetailsProps) {
   if (!children) return null
 
   return (
-    <details data-testid={PROFILE_CARD_IDS.details} className="border-t border-border pt-2">
-      <summary data-testid={PROFILE_CARD_IDS.manage} className="cursor-pointer text-sm text-primary">
+    <details data-testid={PROFILE_CARD_IDS.details} className="group/disclosure border-t border-border pt-2">
+      <summary
+        data-testid={PROFILE_CARD_IDS.manage}
+        className="flex cursor-pointer list-none items-center gap-[4px] [&::-webkit-details-marker]:hidden text-sm text-primary"
+      >
+        <ChevronRight
+          size={16}
+          strokeWidth={1.5}
+          className="shrink-0 transition-transform group-open/disclosure:rotate-90"
+          aria-hidden="true"
+        />
         {t("accountsManage")}
       </summary>
       <div className="grid gap-3 pt-3">

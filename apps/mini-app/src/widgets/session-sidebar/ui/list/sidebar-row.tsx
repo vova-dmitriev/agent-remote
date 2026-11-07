@@ -56,7 +56,7 @@ export const SidebarRow = memo(function SidebarRow({
             title={title}
             className={cn(
               "min-w-0 flex-1 truncate text-[13px] leading-5",
-              active || unread ? "font-semibold" : "font-medium",
+              active || unread ? "font-medium" : "font-medium",
               unavailable && "text-muted-foreground",
             )}
           >
@@ -67,7 +67,7 @@ export const SidebarRow = memo(function SidebarRow({
           </span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-[11.5px] leading-4 text-muted-foreground" title={sessionPath(session) ?? undefined}>
+          <span className="min-w-0 flex-1 truncate text-[12px] leading-4 text-muted-foreground" title={sessionPath(session) ?? undefined}>
             {project ? (
               <>
                 <HighlightMatch text={project} query={query} />

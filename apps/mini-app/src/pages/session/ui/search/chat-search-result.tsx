@@ -13,7 +13,7 @@ export function ChatSearchResult({ message, query, agent, onPick }: ChatSearchRe
     <Button
       type="button"
       variant="ghost"
-      className="h-auto w-full flex-col items-start gap-[2px] rounded-[10px] px-[10px] py-[7px] text-left whitespace-normal"
+      className="h-auto w-full flex-col items-start gap-[2px] rounded-[10px] px-[10px] py-[8px] text-left whitespace-normal"
       data-testid={CHAT_SEARCH_IDS.result}
       data-message-id={message.id}
       onClick={() => onPick(message)}

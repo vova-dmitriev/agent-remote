@@ -18,7 +18,7 @@ export function QuestionField({ question, choice, disabled, choose }: QuestionFi
       disabled={disabled}
     >
       <legend className="text-[12px] text-muted-foreground">{question.header || t("userInputTitle")}</legend>
-      <Markdown className="mt-[5px] mb-[8px] text-[14px]" text={question.question} />
+      <Markdown className="mt-[4px] mb-[8px] text-[14px]" text={question.question} />
       {question.options?.map((option, index) => (
         <label className={optionClass} key={option.label}>
           <input
@@ -75,7 +75,7 @@ export function QuestionField({ question, choice, disabled, choose }: QuestionFi
         </label>
       ) : null}
       {custom ? (
-        <label className="grid gap-[5px] text-[12px]">
+        <label className="grid gap-[4px] text-[12px]">
           <span>{t("userInputCustom")}</span>
           <input
             className="w-full rounded-[8px] border border-border bg-background px-[10px] py-[8px] text-[16px] text-foreground"
@@ -95,6 +95,6 @@ export function QuestionField({ question, choice, disabled, choose }: QuestionFi
   )
 }
 
-const optionClass = "flex cursor-pointer items-start gap-[9px] py-[7px] text-[14px]"
+const optionClass = "flex cursor-pointer items-start gap-[8px] py-[8px] text-[14px]"
 
 const radioClass = "mt-[2px] size-[17px] flex-none p-0 accent-primary"

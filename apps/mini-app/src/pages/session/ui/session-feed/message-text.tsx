@@ -25,7 +25,7 @@ export function MessageText({ id, text }: MessageTextProps) {
       {fold.long ? (
         <button
           type="button"
-          className="mt-[6px] inline-flex items-center gap-[4px] rounded-[6px] text-[12px] leading-[18px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="mt-[8px] inline-flex items-center gap-[4px] rounded-[6px] text-[12px] leading-[18px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           aria-expanded={!fold.collapsed}
           data-testid={SESSION_FEED_IDS.fold}
           onClick={fold.toggle}
