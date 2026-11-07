@@ -25,7 +25,7 @@ export function SidebarGroupHeader({ group, open, activeId, awaitingIds, onToggl
     >
       <Chevron size={12} aria-hidden="true" className="shrink-0" />
       <span className="truncate">{pinned ? t("sidebarPinned") : (group.name ?? t("sessionsNoProject"))}</span>
-      <span className="font-normal tabular-nums" data-testid={SESSION_SIDEBAR_IDS.groupCount}>
+      <span className="font-mono font-normal tabular-nums" data-testid={SESSION_SIDEBAR_IDS.groupCount}>
         {group.sessions.length}
       </span>
       {open ? null : (

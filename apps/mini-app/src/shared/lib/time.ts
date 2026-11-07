@@ -18,3 +18,8 @@ export function formatMoment(at: number, language: string) {
 
   return format.format(at)
 }
+
+/** A countdown as minutes and seconds ("1:58"), the way a terminal timer reads. */
+export function formatCountdown(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+}

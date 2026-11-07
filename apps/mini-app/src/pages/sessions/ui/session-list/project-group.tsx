@@ -25,7 +25,7 @@ export function ProjectGroup({ group, open, awaiting, onToggle, onSelect }: Proj
       >
         <Chevron size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
         <span className="truncate">{pinned ? t("sidebarPinned") : (group.name ?? t("sessionsNoProject"))}</span>
-        <span className="text-[11px] font-normal text-muted-foreground tabular-nums" data-testid={SESSIONS_PAGE_IDS.groupCount}>
+        <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums" data-testid={SESSIONS_PAGE_IDS.groupCount}>
           {group.sessions.length}
         </span>
         {open ? null : (

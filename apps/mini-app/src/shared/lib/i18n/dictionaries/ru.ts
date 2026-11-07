@@ -112,7 +112,6 @@ export const ru = {
   userInputExpired: "Этот вопрос больше недоступен. Проверьте сессию на Mac.",
   userInputPending: "Ответьте на текущий вопрос перед отправкой нового сообщения.",
   permissionTitle: "Разрешить {{tool}}?",
-  seconds: "{{count}} с",
   deny: "Отклонить",
   allowOnce: "Разрешить один раз",
   sourceCli: "Claude Code · Терминал",

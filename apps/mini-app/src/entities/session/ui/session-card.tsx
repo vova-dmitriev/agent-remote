@@ -33,7 +33,12 @@ export function SessionCard({ session, onSelect, awaitingInput = false, hideFold
             </span>
           ) : null}
           {agentName(session)} ·{" "}
-          <span data-testid={SESSION_CARD_IDS.model} aria-label={t("modelLabel")} title={session.model ?? t("modelUnknown")}>
+          <span
+            className="font-mono"
+            data-testid={SESSION_CARD_IDS.model}
+            aria-label={t("modelLabel")}
+            title={session.model ?? t("modelUnknown")}
+          >
             {session.model ?? t("modelUnknown")}
           </span>{" "}
           · {t(sourceNames[session.target.kind])}

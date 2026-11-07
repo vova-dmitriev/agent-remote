@@ -103,7 +103,7 @@ export function SessionPage({
           </div>
           <ChatSearchButton onOpen={search.show} />
           <SessionRulesBadge session={session} state={state} onOpen={onOpenRules} />
-          <SessionAvailability key={session.id + ":availability:" + session.generation} available={observed} />
+          <SessionAvailability key={session.id + ":availability:" + session.generation} available={observed} session={session} />
           <SessionMenu
             key={session.id + ":" + session.generation}
             session={session}

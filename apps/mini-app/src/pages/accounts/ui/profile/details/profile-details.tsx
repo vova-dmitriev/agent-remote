@@ -13,7 +13,7 @@ export function ProfileDetails({ profile, children }: ProfileDetailsProps) {
     <details data-testid={PROFILE_CARD_IDS.details} className="group/disclosure border-t border-border pt-2">
       <summary
         data-testid={PROFILE_CARD_IDS.manage}
-        className="flex cursor-pointer list-none items-center gap-[4px] [&::-webkit-details-marker]:hidden text-sm text-primary"
+        className="flex cursor-pointer list-none items-center gap-[4px] [&::-webkit-details-marker]:hidden text-sm text-muted-foreground"
       >
         <ChevronRight
           size={16}

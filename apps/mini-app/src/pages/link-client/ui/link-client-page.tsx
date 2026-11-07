@@ -14,7 +14,7 @@ export function LinkClientPage({ server, onLinked, onUseCompanion }: LinkClientP
 
   return (
     <section className="mx-auto max-w-[360px] px-[20px] pt-[60px] text-center" data-testid={IDS.root}>
-      <Puzzle className="mx-auto mb-[16px] size-[40px] text-primary" aria-hidden="true" />
+      <Puzzle className="mx-auto mb-[16px] size-[40px] text-muted-foreground" aria-hidden="true" />
       <h1 className="text-[24px] font-medium">{t("linkEnterTitle")}</h1>
       <p className={emptyStateTextClass}>{t("linkEnterHint")}</p>
       <form

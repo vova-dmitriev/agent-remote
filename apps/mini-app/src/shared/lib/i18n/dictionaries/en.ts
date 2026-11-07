@@ -112,7 +112,6 @@ export const en = {
   userInputExpired: "This question is no longer available. Check the session on your Mac.",
   userInputPending: "Answer the pending question before sending another message.",
   permissionTitle: "Allow {{tool}}?",
-  seconds: "{{count}} s",
   deny: "Deny",
   allowOnce: "Allow once",
   sourceCli: "Claude Code · Terminal",

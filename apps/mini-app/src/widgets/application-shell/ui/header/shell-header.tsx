@@ -24,7 +24,7 @@ export function ShellHeader({ connection, onHome, onLogout, onAccounts, onUsage,
         data-testid={SHELL_IDS.home}
         onClick={onHome}
       >
-        {t("brandName")} <span className="font-normal text-primary">{t("brandSuffix")}</span>
+        {t("brandName")} <span className="font-normal">{t("brandSuffix")}</span>
       </Button>
       <span className={cn(connectionClass, online && "before:bg-status-ready")} data-testid={SHELL_IDS.connection}>
         {t(online ? ConnectionStatus.Online : connection === ConnectionStatus.Expired ? "loginRequired" : ConnectionStatus.Offline)}

@@ -33,7 +33,7 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
       ))}
       {message.role === MessageRole.Assistant && message.occurredAt > 0 ? (
         <time
-          className="mt-[8px] block text-[11px] leading-none text-muted-foreground tabular-nums"
+          className="mt-[8px] block font-mono text-[11px] leading-none text-muted-foreground tabular-nums"
           dateTime={new Date(message.occurredAt).toISOString()}
           data-testid={SESSION_FEED_IDS.time}
         >

@@ -30,7 +30,7 @@ export function ProfileCard({ profile, operation, preferred, children }: Profile
           </p>
         </div>
         {preferred ? (
-          <span data-testid={PROFILE_CARD_IDS.preferred} className="text-sm text-primary">
+          <span data-testid={PROFILE_CARD_IDS.preferred} className="text-sm text-muted-foreground">
             {t("accountsPreferred")}
           </span>
         ) : null}
