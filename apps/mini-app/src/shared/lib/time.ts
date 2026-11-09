@@ -1,6 +1,6 @@
 const formats = new Map<string, Intl.DateTimeFormat>()
 
-/** A moment as a date and time to the second in the device's time zone ("22 Oct, 18:05:07"), one format app-wide. */
+/** A moment as a date and 24-hour time to the second in the device's time zone ("22 Oct, 18:05:07"), one format app-wide. */
 export function formatMoment(at: number, language: string) {
   let format = formats.get(language)
 
@@ -11,6 +11,7 @@ export function formatMoment(at: number, language: string) {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
+      hourCycle: "h23",
     })
 
     formats.set(language, format)
