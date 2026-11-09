@@ -14,11 +14,12 @@ export function useComposerAttachments(controller: CommandController, enabled: b
 
   function onPaste(event: ClipboardEvent<HTMLFormElement>) {
     if (!enabled) return
-    const images = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith("image/"))
+    // Any pasted file attaches, like a dropped one; a paste without files stays text.
+    const files = Array.from(event.clipboardData?.files ?? [])
 
-    if (images.length) {
+    if (files.length) {
       event.preventDefault()
-      controller.attachments.add(images)
+      controller.attachments.add(files)
     }
   }
 
