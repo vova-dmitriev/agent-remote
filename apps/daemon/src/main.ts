@@ -7,6 +7,7 @@ import { SessionRemover } from './sessions/session-removal.js';
 import { SessionModelSwitch } from './sessions/session-model.js';
 import { ProjectSessions } from './sessions/projects/project-sessions.js';
 import { recentFolders } from './sessions/projects/recent-folders.js';
+import { AUTO_CONTINUE_VARIABLE, startCodexAutoContinue } from './sessions/auto-continue/start.js';
 import { createManagedSession } from './runtime/services/create-session.js';
 import { CodexManager } from './runtime/services/codex-manager.js';
 import { BridgeClient } from './desktop/bridge-client.js';
@@ -256,6 +257,17 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
   // ponytail: a minute's poll, not a watcher; a new project shows within a minute.
   const projectsTimer = setInterval(() => void projects.refresh(), PROJECTS_REFRESH_MS);
 
+  // A user's daemon on a shared machine never reads the machine's Codex threads.
+  const stopAutoContinue =
+    inputEnabled && !multiUserMode() && process.env[AUTO_CONTINUE_VARIABLE] !== '0'
+      ? startCodexAutoContinue({
+          monitor,
+          adapters,
+          codexHome: process.env.CODEX_HOME ?? join(homedir(), '.codex'),
+          stateDirectory: stateDirectory(),
+        })
+      : () => undefined;
+
   // A record left by an earlier companion, crashed or not, never describes this one.
   await saveRelayStatus(stateDirectory(), null).catch((error: unknown) => logWarning('main', error));
   relay.connect();
@@ -267,6 +279,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
 
     link.stopping = true;
     clearInterval(projectsTimer);
+    stopAutoContinue();
     link.profileRelay.disconnect();
     sourcePoller.stop();
     nativePoller.stop();

@@ -19,9 +19,19 @@ export const CodexItemType = {
 export type CodexItemType = (typeof CodexItemType)[keyof typeof CodexItemType];
 
 /** Rollout records the usage collector reads besides `session_meta` and `turn_context`. */
-export const CodexRolloutType = { EventMessage: 'event_msg' } as const;
+export const CodexRolloutType = { EventMessage: 'event_msg', ResponseItem: 'response_item' } as const;
 
-export const CodexEventType = { TokenCount: 'token_count' } as const;
+export const CodexEventType = {
+  TokenCount: 'token_count',
+  TaskStarted: 'task_started',
+  TaskComplete: 'task_complete',
+} as const;
+
+/** A rollout `response_item` that carries a chat message; its role tells the agent's from the user's. */
+export const CodexResponseMessage = { Type: 'message', AssistantRole: 'assistant' } as const;
+
+/** Why Codex ended a turn with an error, as a rollout's `task_complete` names it. */
+export const CodexErrorInfo = { UsageLimitExceeded: 'usage_limit_exceeded' } as const;
 
 /** JSON-RPC's invalid-request code: Codex answers it to resuming a thread that has no rollout yet. */
 export const JSON_RPC_INVALID_REQUEST = -32600;
