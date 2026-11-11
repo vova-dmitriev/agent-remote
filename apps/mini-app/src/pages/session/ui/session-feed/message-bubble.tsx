@@ -41,12 +41,12 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
   )
 })
 
-const messageClass =
-  "mb-[12px] rounded-[20px] px-[16px] py-[14px] shadow-xs [&>div]:text-[15px] [&>div]:leading-[1.6] [&>div]:wrap-anywhere session:max-w-[min(100%,72ch)]"
+const messageClass = "mb-[12px] [&>div]:text-[15px] [&>div]:leading-[1.6] [&>div]:wrap-anywhere"
 
+// The owner's messages are bubbles on the right; the agent's answers run on the page, left, without one.
 const roleClass: Record<MessageRole, string> = {
-  [MessageRole.User]: "bg-message-user",
-  [MessageRole.Assistant]: "bg-message-agent",
+  [MessageRole.User]: "ml-auto w-fit max-w-[86%] rounded-[20px] bg-message-user px-[16px] py-[12px] shadow-xs",
+  [MessageRole.Assistant]: "max-w-[min(100%,72ch)] py-[12px]",
 }
 
 const authorClass: Record<MessageRole, string> = {

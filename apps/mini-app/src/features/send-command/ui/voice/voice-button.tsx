@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button"
 import { Toast } from "@/shared/ui/toast"
 import { cn } from "@/shared/lib/utils"
 import { COMMAND_IDS } from "@/features/send-command/config/test-ids"
+import { promptControlClass } from "@/features/send-command/ui/composer/controls/control-class"
 import { voiceSupported } from "@/features/send-command/lib/voice"
 import { VoiceState, useVoiceInput } from "@/features/send-command/model/voice/use-voice-input"
 
@@ -27,7 +28,10 @@ export function VoiceButton({ onText, disabled }: VoiceButtonProps) {
   return (
     <>
       {recording ? (
-        <span className="mb-[10px] font-mono text-[13px] text-error-foreground tabular-nums" data-testid={COMMAND_IDS.voiceTimer}>
+        <span
+          className="font-mono text-[13px] leading-[40px] text-error-foreground tabular-nums short:leading-[32px]"
+          data-testid={COMMAND_IDS.voiceTimer}
+        >
           {clock(voice.seconds)}
         </span>
       ) : null}
@@ -35,10 +39,7 @@ export function VoiceButton({ onText, disabled }: VoiceButtonProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className={cn(
-          "size-[40px] flex-none rounded-full text-muted-foreground",
-          recording && "bg-error text-error-foreground hover:bg-error",
-        )}
+        className={cn(promptControlClass, recording && "bg-error text-error-foreground hover:bg-error")}
         aria-label={t(recording ? "voiceStop" : transcribing ? "voiceTranscribing" : "voiceStart")}
         aria-pressed={recording}
         data-testid={COMMAND_IDS.voice}

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { X } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { ConnectionStatus, DeviceStatus } from "@protocol"
 import { SessionAvailability, sourceNames, sessionStatusLabel, sessionTitle, sourceTextClass } from "@/entities/session"
 import { SessionTitle } from "@/features/rename-session"
@@ -15,7 +15,7 @@ import { ChatSearchButton } from "../search/chat-search-button"
 import { SessionMenu } from "./session-menu"
 import { sessionModels } from "./session-models"
 
-/** The session's pill (title, search, rules, status, "…" menu) and its round model, Panic and close buttons. */
+/** The back arrow, the session's pill (title, search, rules, status, "…" menu), and its model and Panic buttons. */
 export function SessionHeader({
   session,
   state,
@@ -38,6 +38,18 @@ export function SessionHeader({
 
   return (
     <div className="flex items-center gap-[8px] pt-[8px] short:pt-[4px]">
+      {showBack ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-[40px] flex-none rounded-full text-foreground"
+          data-testid={SESSION_PAGE_IDS.back}
+          aria-label={t("allSessions")}
+          onClick={onBack}
+        >
+          <ArrowLeft aria-hidden="true" size={22} />
+        </Button>
+      ) : null}
       <div
         className="flex h-[48px] min-w-0 flex-1 items-center gap-[2px] rounded-full bg-surface pr-[4px] pl-[18px] shadow-xs"
         data-testid={SESSION_PAGE_IDS.pill}
@@ -79,18 +91,6 @@ export function SessionHeader({
       </div>
       {choice ? <ModelButton onOpen={() => setChoosing(true)} disabled={choice.disabled} /> : null}
       <InterruptButton session={session} controller={controller} connection={state.connection} deviceStatus={deviceStatus} />
-      {showBack ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-[44px] flex-none rounded-full bg-surface text-foreground shadow-xs hover:bg-surface"
-          data-testid={SESSION_PAGE_IDS.back}
-          aria-label={t("allSessions")}
-          onClick={onBack}
-        >
-          <X aria-hidden="true" size={20} />
-        </Button>
-      ) : null}
       {choice && switchModel ? (
         <ModelDialog
           open={choosing}

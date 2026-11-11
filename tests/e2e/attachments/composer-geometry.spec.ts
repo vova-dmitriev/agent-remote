@@ -45,8 +45,10 @@ test('composer controls share one vertical centre and stay pinned to the bottom 
   const prompt = page.getByTestId(COMMAND_IDS.prompt);
   const attach = page.getByTestId(UPLOAD_IDS.select);
   const send = page.getByTestId(COMMAND_IDS.send);
+  const voice = page.getByTestId(COMMAND_IDS.voice);
 
   await expect(attach).toBeVisible();
+  await expect(voice).toBeVisible();
 
   const single = await firstLineCentre(prompt);
   const attachBox = await box(attach);
@@ -56,6 +58,14 @@ test('composer controls share one vertical centre and stay pinned to the bottom 
 
   expect(Math.abs(attachBox.y + attachBox.height / 2 - single.centre)).toBeLessThanOrEqual(TOLERANCE_PX);
   expect(Math.abs(sendBox.y + sendBox.height / 2 - single.centre)).toBeLessThanOrEqual(TOLERANCE_PX);
+
+  // The attach, microphone and Send controls are one size.
+  const voiceBox = await box(voice);
+
+  expect(Math.abs(voiceBox.y + voiceBox.height / 2 - single.centre)).toBeLessThanOrEqual(TOLERANCE_PX);
+  expect(attachBox.height).toBe(sendBox.height);
+  expect(voiceBox.height).toBe(sendBox.height);
+  expect(attachBox.width).toBe(voiceBox.width);
   expect(await prompt.evaluate((element) => getComputedStyle(element).resize)).toBe('none');
 
   await prompt.fill('one\ntwo\nthree\nfour');

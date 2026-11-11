@@ -10,7 +10,7 @@ export function SendButton({ disabled }: { disabled: boolean }) {
     <Button
       type="submit"
       variant="ghost"
-      className="h-[40px] flex-none rounded-full bg-error px-[16px] text-[15px] font-semibold text-error-foreground hover:bg-error hover:text-error-foreground short:h-[30px]"
+      className="h-[40px] flex-none rounded-full bg-error px-[16px] text-[15px] font-semibold text-error-foreground hover:bg-error hover:text-error-foreground short:h-[32px]"
       data-testid={COMMAND_IDS.send}
       disabled={disabled}
     >

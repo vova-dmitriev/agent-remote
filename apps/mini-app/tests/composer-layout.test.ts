@@ -6,7 +6,7 @@ import { Language } from "@protocol"
 import { createLanguageInstance } from "../src/shared/lib/i18n"
 import { COMMAND_IDS } from "../src/features/send-command"
 import { ChipsRow } from "../src/features/send-command/ui/composer/chips-row"
-import { SendButton } from "../src/features/send-command/ui/composer/send-button"
+import { SendButton } from "../src/features/send-command/ui/composer/controls/send-button"
 import { withSlash } from "../src/features/send-command/lib/slash-skills"
 
 const render = (element: ReturnType<typeof createElement>, language: Language = Language.En) =>

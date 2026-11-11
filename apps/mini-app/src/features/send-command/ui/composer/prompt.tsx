@@ -1,13 +1,13 @@
 import { useLayoutEffect, type ReactNode } from "react"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Textarea } from "@/shared/ui/textarea"
-import { cn } from "@/shared/lib/utils"
 import { composerState } from "@/features/send-command/lib/composer-state"
 import type { SessionComposerProps } from "@/features/send-command/ui/types"
 import { COMMAND_IDS } from "@/features/send-command/config/test-ids"
 import { AttachmentPicker } from "../attachments/attachment-picker"
 import { SkillsMenu } from "../slash/skills-menu"
-import { SendButton } from "./send-button"
+import { SendButton } from "./controls/send-button"
+import { AttachButton } from "./controls/attach-button"
 import { useSlashSkills } from "@/features/send-command/model/slash/use-slash-skills"
 
 export interface ComposerPromptProps {
@@ -39,13 +39,14 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
       {slash.open ? <SkillsMenu {...slash} /> : null}
       {session.capabilities.attachments ? <AttachmentPicker model={controller.attachments} disabled={state.attachmentDisabled} /> : null}
       <div className={promptFrameClass} data-testid={COMMAND_IDS.promptFrame}>
+        {session.capabilities.attachments ? <AttachButton model={controller.attachments} disabled={state.attachmentDisabled} /> : null}
         <Textarea
           id="prompt"
           ref={slash.input}
           aria-autocomplete={slash.open ? "list" : undefined}
           aria-controls={slash.open ? slash.listId : undefined}
           aria-activedescendant={slash.open && slash.items.length ? `${slash.listId}-${slash.active}` : undefined}
-          className={cn(promptClass, session.capabilities.attachments && promptWithAttachmentsClass)}
+          className={promptClass}
           data-testid={COMMAND_IDS.prompt}
           value={prompt}
           onChange={(event) => slash.change(event.target.value, event.target.selectionStart)}
@@ -69,10 +70,10 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
   )
 }
 
+// Every control in the row is 40px and the one-line prompt is 40px too, so they share a centre; a growing prompt
+// keeps the controls at the bottom.
 const promptFrameClass =
-  "flex items-end gap-[4px] rounded-[28px] border border-input bg-surface py-[6px] pr-[6px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:py-[6px]"
+  "flex items-end gap-[2px] rounded-[28px] border border-input bg-surface p-[6px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:p-[4px]"
 
 const promptClass =
-  "my-[8px] max-h-[144px] min-h-[24px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 pl-[16px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[60px] short:min-h-[20px] short:my-[3px] short:pl-[12px] short:leading-[20px]"
-
-const promptWithAttachmentsClass = "pl-[48px] short:pl-[40px]"
+  "max-h-[160px] min-h-[40px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-[6px] py-[8px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[72px] short:min-h-[32px] short:py-[6px] short:leading-[20px]"

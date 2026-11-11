@@ -20,12 +20,13 @@ test('the prompt grows with its lines up to six, then scrolls', async ({ page })
   await prompt.fill('First\nSecond\nThird');
   const three = await height();
 
-  expect(three).toBeGreaterThanOrEqual(one * 2.5);
+  // Two more lines of 24px each; the prompt's own padding stays the same.
+  expect(three - one).toBeGreaterThanOrEqual(2 * 24 - 1);
 
   await prompt.fill(Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`).join('\n'));
   const many = await height();
 
-  expect(many).toBeLessThanOrEqual(one * 6 + 1);
+  expect(many - one).toBeLessThanOrEqual(5 * 24 + 1);
   expect(many).toBeGreaterThan(three);
   expect(await prompt.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
 
