@@ -18,7 +18,7 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
     return <ToolActivityLine id={message.id} tool={message.tool} detail={message.tool.name === message.text ? "" : message.text} />
   const content = displayMessage(message)
   const author = message.role === MessageRole.User ? t("you") : agent
-  // The owner's messages stay plain bubbles; the agent's answers carry their author and actions.
+  // The owner's messages stay plain bubbles with their time; the agent's answers also carry their author and actions.
   const answer = message.role === MessageRole.Assistant
 
   return (
@@ -40,7 +40,7 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
       {message.attachments?.map((attachment) => (
         <AttachmentCard key={attachment.id} sessionId={sessionId} attachment={attachment} />
       ))}
-      {answer ? <MessageFooter message={message} text={content.text} actions={actions} /> : null}
+      <MessageFooter message={message} text={content.text} actions={answer ? actions : undefined} />
     </article>
   )
 })

@@ -38,12 +38,13 @@ it("labels the agent's answer and shows its time and actions", () => {
   expect(agent).toContain(`data-testid="${SESSION_FEED_IDS.speak}"`)
 })
 
-it("keeps the owner's message a plain bubble without author, time or actions", () => {
+it("keeps the owner's message a plain bubble with its time and no author or actions", () => {
   const user = render(MessageRole.User)
 
   expect(user).toContain('aria-label="You"')
+  expect(user).toContain(`data-testid="${SESSION_FEED_IDS.time}"`)
   expect(user).not.toContain(`data-testid="${SESSION_FEED_IDS.author}"`)
-  expect(user).not.toContain(`data-testid="${SESSION_FEED_IDS.footer}"`)
+  expect(user).not.toContain(`data-testid="${SESSION_FEED_IDS.reply}"`)
 })
 
 it("hides the speak action where the browser cannot speak", () => {
