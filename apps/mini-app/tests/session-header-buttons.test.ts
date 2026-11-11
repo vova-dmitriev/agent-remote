@@ -16,16 +16,24 @@ const render = (element: ReturnType<typeof createElement>) =>
 const panic = (session: Session) =>
   render(createElement(InterruptButton, { session, controller, connection: ConnectionStatus.Online, deviceStatus: DeviceStatus.Online }))
 
-it("shows Panic for a session that can be interrupted", () => {
-  const html = panic(terminalSession)
+it("shows a plain Stop while the agent works", () => {
+  for (const status of [SessionStatus.Running, SessionStatus.WaitingPermission, SessionStatus.WaitingInput]) {
+    const html = panic({ ...terminalSession, status })
 
-  expect(html).toContain(`data-testid="${COMMAND_IDS.panic}"`)
-  expect(html).not.toMatch(new RegExp(`data-testid="${COMMAND_IDS.panic}"[^>]*disabled`))
+    expect(html).toContain(`data-testid="${COMMAND_IDS.panic}"`)
+    expect(html).toMatch(/>Stop</)
+    expect(html).not.toContain("bg-error")
+    expect(html).not.toMatch(new RegExp(`data-testid="${COMMAND_IDS.panic}"[^>]*disabled`))
+  }
 })
 
-it("disables Panic for an ended session and hides it without interrupt", () => {
-  expect(panic({ ...terminalSession, status: SessionStatus.Ended })).toMatch(/disabled=""/)
-  expect(panic({ ...terminalSession, capabilities: { ...terminalSession.capabilities, interrupt: false } })).toBe("")
+it("hides Stop while the agent is idle, after the session ended and without interrupt", () => {
+  expect(panic({ ...terminalSession, status: SessionStatus.Idle })).toBe("")
+  expect(panic({ ...terminalSession, status: SessionStatus.Ended })).toBe("")
+
+  const capabilities = { ...terminalSession.capabilities, interrupt: false }
+
+  expect(panic({ ...terminalSession, status: SessionStatus.Running, capabilities })).toBe("")
 })
 
 it("shows the model button", () => {

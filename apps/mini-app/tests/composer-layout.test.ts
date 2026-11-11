@@ -25,7 +25,13 @@ it("starts a slash token at the end of the draft", () => {
   expect(withSlash("line\n")).toBe("line\n/")
 })
 
-it("labels Send with words in both languages", () => {
-  expect(render(createElement(SendButton, { disabled: false }))).toMatch(new RegExp(`data-testid="${COMMAND_IDS.send}"[^>]*>Send<`))
-  expect(render(createElement(SendButton, { disabled: false }), Language.Ru)).toMatch(/>Отправить</)
+it("shows Send as the round arrow, named for screen readers in both languages", () => {
+  const html = render(createElement(SendButton, { disabled: false }))
+
+  expect(html).toContain(`data-testid="${COMMAND_IDS.send}"`)
+  expect(html).toContain('aria-label="Send"')
+  expect(html).toContain("lucide-arrow-up")
+  expect(html).toContain("bg-foreground")
+  expect(html).not.toContain("bg-error")
+  expect(render(createElement(SendButton, { disabled: false }), Language.Ru)).toContain('aria-label="Отправить"')
 })
