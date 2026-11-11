@@ -18,6 +18,8 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
     return <ToolActivityLine id={message.id} tool={message.tool} detail={message.tool.name === message.text ? "" : message.text} />
   const content = displayMessage(message)
   const author = message.role === MessageRole.User ? t("you") : agent
+  // The owner's messages stay plain bubbles; the agent's answers carry their author and actions.
+  const answer = message.role === MessageRole.Assistant
 
   return (
     <article
@@ -26,9 +28,11 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
       data-message-id={message.id}
       aria-label={author}
     >
-      <p className={cn("mb-[6px] text-[13px] font-semibold", authorClass[message.role])} data-testid={SESSION_FEED_IDS.author}>
-        {author}
-      </p>
+      {answer ? (
+        <p className="mb-[6px] text-[13px] font-semibold text-danger" data-testid={SESSION_FEED_IDS.author}>
+          {author}
+        </p>
+      ) : null}
       <MessageText id={message.id} text={content.text} />
       {content.missingFiles.map((name, index) => (
         <UnavailableAttachment key={name + ":" + index} name={name} />
@@ -36,20 +40,16 @@ export const MessageBubble = memo(function MessageBubble({ message, agent, sessi
       {message.attachments?.map((attachment) => (
         <AttachmentCard key={attachment.id} sessionId={sessionId} attachment={attachment} />
       ))}
-      <MessageFooter message={message} text={content.text} actions={actions} />
+      {answer ? <MessageFooter message={message} text={content.text} actions={actions} /> : null}
     </article>
   )
 })
 
-const messageClass = "mb-[12px] [&>div]:text-[15px] [&>div]:leading-[1.6] [&>div]:wrap-anywhere"
+const messageClass =
+  "mb-[12px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px] phone:p-[14px] session:w-fit session:max-w-[min(100%,72ch)] session:rounded-[20px] session:border-transparent session:px-[12px] session:py-[8px] [&>div]:mt-[8px] [&>div]:text-[14px] [&>div]:leading-[1.7] [&>div]:wrap-anywhere session:[&>div]:mt-0 session:[&>div]:text-[15px] session:[&>div]:leading-[1.55]"
 
-// The owner's messages are bubbles on the right; the agent's answers run on the page, left, without one.
 const roleClass: Record<MessageRole, string> = {
-  [MessageRole.User]: "ml-auto w-fit max-w-[86%] rounded-[20px] bg-message-user px-[16px] py-[12px] shadow-xs",
-  [MessageRole.Assistant]: "max-w-[min(100%,72ch)] py-[12px]",
-}
-
-const authorClass: Record<MessageRole, string> = {
-  [MessageRole.User]: "text-primary",
-  [MessageRole.Assistant]: "text-danger",
+  [MessageRole.User]:
+    "ml-[44px] bg-highlight-subtle phone:ml-[20px] session:ml-auto session:max-w-[86%] session:bg-surface session:px-[16px] session:py-[12px]",
+  [MessageRole.Assistant]: "session:bg-transparent session:px-0 session:py-[12px]",
 }

@@ -28,19 +28,22 @@ const render = (role: MessageRole, canSpeak = true) =>
     ),
   )
 
-it("labels the author and shows the time and actions on both roles", () => {
+it("labels the agent's answer and shows its time and actions", () => {
   const agent = render(MessageRole.Assistant)
-  const user = render(MessageRole.User)
 
   expect(agent).toMatch(new RegExp(`data-testid="${SESSION_FEED_IDS.author}"[^>]*>${AgentName.Claude}<`))
-  expect(user).toMatch(new RegExp(`data-testid="${SESSION_FEED_IDS.author}"[^>]*>You<`))
+  expect(agent).toContain(`data-testid="${SESSION_FEED_IDS.time}"`)
+  expect(agent).toContain(`data-testid="${SESSION_FEED_IDS.reply}"`)
+  expect(agent).toContain(`data-testid="${SESSION_FEED_IDS.copy}"`)
+  expect(agent).toContain(`data-testid="${SESSION_FEED_IDS.speak}"`)
+})
 
-  for (const html of [agent, user]) {
-    expect(html).toContain(`data-testid="${SESSION_FEED_IDS.time}"`)
-    expect(html).toContain(`data-testid="${SESSION_FEED_IDS.reply}"`)
-    expect(html).toContain(`data-testid="${SESSION_FEED_IDS.copy}"`)
-    expect(html).toContain(`data-testid="${SESSION_FEED_IDS.speak}"`)
-  }
+it("keeps the owner's message a plain bubble without author, time or actions", () => {
+  const user = render(MessageRole.User)
+
+  expect(user).toContain('aria-label="You"')
+  expect(user).not.toContain(`data-testid="${SESSION_FEED_IDS.author}"`)
+  expect(user).not.toContain(`data-testid="${SESSION_FEED_IDS.footer}"`)
 })
 
 it("hides the speak action where the browser cannot speak", () => {
