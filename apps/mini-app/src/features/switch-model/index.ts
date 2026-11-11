@@ -1,4 +1,8 @@
 export { ModelDialog } from "./ui/model-dialog"
 export { ModelMenuItem } from "./ui/model-menu-item"
+export { ModelButton } from "./ui/model-button"
 export { useSwitchModel, type SwitchModelController } from "./model/use-switch-model"
 export { SWITCH_MODEL_IDS } from "./config/test-ids"
+export { EffortChip } from "./ui/chips/effort-chip"
+export { ContextChip } from "./ui/chips/context-chip"
+export { ContextVariant, contextVariant, withContextVariant } from "./lib/context-variant"

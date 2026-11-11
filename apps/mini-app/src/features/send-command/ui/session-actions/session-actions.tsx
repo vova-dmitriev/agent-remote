@@ -1,18 +1,17 @@
 import { MoreHorizontal, Square } from "lucide-react"
-import { CapabilityKey, SessionStatus, CommandActionType } from "@protocol"
+import { CapabilityKey, CommandActionType } from "@protocol"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
 import { DropdownMenu, DropdownTrigger, DropdownItem, MenuContent, menuItemClass } from "@/shared/ui/dropdown"
 import { cn } from "@/shared/lib/utils"
-import { canSend } from "@/entities/session"
 import { COMMAND_IDS } from "@/features/send-command/config/test-ids"
+import { interruptDisabled } from "@/features/send-command/lib/interrupt"
 import type { SessionActionsProps } from "./session-actions.types"
 
 export function SessionActions({ session, controller, connection, deviceStatus, children }: SessionActionsProps) {
   const { t } = useTranslation()
 
-  const disabled =
-    controller.busy || session.status === SessionStatus.Ended || !canSend(connection, deviceStatus, session, CapabilityKey.Interrupt)
+  const disabled = interruptDisabled(controller.busy, session, connection, deviceStatus)
 
   if (!session.capabilities.interrupt && !children) return null
 

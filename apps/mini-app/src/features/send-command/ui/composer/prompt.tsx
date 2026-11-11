@@ -1,7 +1,5 @@
-import { useLayoutEffect } from "react"
-import { ArrowUp } from "lucide-react"
+import { useLayoutEffect, type ReactNode } from "react"
 import { useTranslation } from "@/shared/lib/hooks"
-import { Button } from "@/shared/ui/button"
 import { Textarea } from "@/shared/ui/textarea"
 import { cn } from "@/shared/lib/utils"
 import { composerState } from "@/features/send-command/lib/composer-state"
@@ -9,6 +7,7 @@ import type { SessionComposerProps } from "@/features/send-command/ui/types"
 import { COMMAND_IDS } from "@/features/send-command/config/test-ids"
 import { AttachmentPicker } from "../attachments/attachment-picker"
 import { SkillsMenu } from "../slash/skills-menu"
+import { SendButton } from "./send-button"
 import { useSlashSkills } from "@/features/send-command/model/slash/use-slash-skills"
 
 export interface ComposerPromptProps {
@@ -18,9 +17,11 @@ export interface ComposerPromptProps {
   prompt: string
   slash: ReturnType<typeof useSlashSkills>
   t: ReturnType<typeof useTranslation>["t"]
+  /** The voice input button, before Send. */
+  voice?: ReactNode
 }
 
-export function ComposerPrompt({ controller, session, state, prompt, slash, t }: ComposerPromptProps) {
+export function ComposerPrompt({ controller, session, state, prompt, slash, t, voice }: ComposerPromptProps) {
   const input = slash.input
 
   // The prompt grows with its lines up to its max height, then scrolls. CSS field-sizing does this only in newer
@@ -61,25 +62,17 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t }:
           }}
           rows={1}
         />
+        {voice}
+        <SendButton disabled={state.sendDisabled} />
       </div>
-      <Button
-        type="submit"
-        size="icon"
-        className="absolute right-[7px] bottom-[7px] size-[32px] rounded-full bg-foreground p-0 text-background hover:bg-foreground short:bottom-[4px] short:size-[26px]"
-        data-testid={COMMAND_IDS.send}
-        aria-label={t("send")}
-        disabled={state.sendDisabled}
-      >
-        <ArrowUp aria-hidden="true" size={18} />
-      </Button>
     </div>
   )
 }
 
 const promptFrameClass =
-  "rounded-[24px] border border-input bg-surface py-[10px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:py-[6px]"
+  "flex items-end gap-[4px] rounded-[28px] border border-input bg-surface py-[6px] pr-[6px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:py-[6px]"
 
 const promptClass =
-  "max-h-[144px] min-h-[24px] resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 pr-[50px] pl-[16px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[60px] short:min-h-[20px] short:pr-[48px] short:pl-[12px] short:leading-[20px]"
+  "my-[8px] max-h-[144px] min-h-[24px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent p-0 pl-[16px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[60px] short:min-h-[20px] short:my-[3px] short:pl-[12px] short:leading-[20px]"
 
-const promptWithAttachmentsClass = "pl-[46px] short:pl-[40px]"
+const promptWithAttachmentsClass = "pl-[48px] short:pl-[40px]"

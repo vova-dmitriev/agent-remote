@@ -46,6 +46,12 @@ test('a tap on a rail tick previews its message first; a tap on the preview goes
 
   await other.tap();
   await expect(preview).toHaveAttribute('data-message-id', (await other.getAttribute('data-message-id'))!);
-  await target.tap();
+  // The preview floats over the feed, so the tap lands on a part of the message it does not cover.
+  const box = (await target.boundingBox())!;
+  const cover = (await preview.boundingBox())!;
+  const x = cover.x + cover.width < box.x + box.width - 8 ? box.x + box.width - 8 : box.x + 8;
+  const y = cover.y > box.y + 16 ? box.y + 8 : box.y + box.height - 8;
+
+  await page.touchscreen.tap(x, y);
   await expect(preview).toHaveCount(0);
 });

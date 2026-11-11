@@ -49,7 +49,7 @@ it("puts a session's usage on its snapshot entry after a read of the transcripts
     expect(f.monitor.snapshot().sessions.find((session) => session.id === f.session.id)?.usage).toEqual({
       tokens: { input: 1_000_000, output: 7, cacheRead: 0, cacheWrite: 0 },
       costUsd: 4 + (7 * 20) / 1e6,
-      context: null,
+      context: { used: 1_000_000, window: 1_000_000 },
     });
   } finally {
     await analytics?.close();

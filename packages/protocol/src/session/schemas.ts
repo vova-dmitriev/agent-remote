@@ -15,6 +15,7 @@ import {
   MAX_DEVICE_SESSIONS,
   MAX_UNREAD_MESSAGES,
   NativeRestartState,
+  PermissionMode,
   SessionListLimits,
   SessionRemoval,
   SessionStatus,
@@ -47,6 +48,7 @@ import {
   providerModelsSchema,
 } from '../execution/execution-profile.js';
 import { executionVersionSchema } from '../execution/execution-fields.js';
+import { ReasoningEffort } from '../execution/values.js';
 import {
   continuityLocalRequestSchema,
   continuityLocalResponseSchema,
@@ -123,6 +125,8 @@ export const sessionSchema = z
     usage: sessionUsageSchema.optional(),
     /** The agent's own permission mode as its hooks report it, e.g. `bypassPermissions`. */
     permissionMode: z.string().min(1).max(64).optional(),
+    /** The reasoning effort the session runs with, as the device last set it. */
+    effort: z.enum(ReasoningEffort).optional(),
     subagents: z.array(subagentSchema).max(50).optional(),
     model: z
       .string()
@@ -193,6 +197,9 @@ export type SessionRead = z.infer<typeof sessionReadSchema>;
 /** Switches a session of the current generation to another model; it applies from the session's next turn. */
 export const sessionModelChoiceSchema = z.strictObject({ choice: modelChoiceSchema, generation: id });
 export type SessionModelChoice = z.infer<typeof sessionModelChoiceSchema>;
+/** Switches a Claude session of the current generation to another permission mode. */
+export const sessionPermissionModeSchema = z.strictObject({ mode: z.enum(PermissionMode), generation: id });
+export type SessionPermissionModeChoice = z.infer<typeof sessionPermissionModeSchema>;
 /** Removes a session of the current generation from the lists; the device holds what it hid. */
 export const sessionRemoveSchema = z.strictObject({ mode: z.enum(SessionRemoval), generation: id });
 export type SessionRemove = z.infer<typeof sessionRemoveSchema>;
@@ -459,6 +466,14 @@ export const deviceFrameSchema = z.discriminatedUnion('type', [
     ]),
   }),
   z.strictObject({
+    type: z.literal(FrameType.SessionPermissionModeResult),
+    requestId: z.uuid(),
+    reply: z.discriminatedUnion('ok', [
+      z.strictObject({ ok: z.literal(true), mode: z.enum(PermissionMode) }),
+      z.strictObject({ ok: z.literal(false), code: z.enum(ErrorCode) }),
+    ]),
+  }),
+  z.strictObject({
     type: z.literal(FrameType.SessionModelResult),
     requestId: z.uuid(),
     reply: z.discriminatedUnion('ok', [
@@ -546,6 +561,12 @@ export const serverFrameSchema = z.discriminatedUnion('type', [
     requestId: z.uuid(),
     sessionId: id,
     choice: modelChoiceSchema,
+  }),
+  z.strictObject({
+    type: z.literal(FrameType.SessionPermissionMode),
+    requestId: z.uuid(),
+    sessionId: id,
+    mode: z.enum(PermissionMode),
   }),
   z.strictObject({
     type: z.literal(FrameType.SessionRename),

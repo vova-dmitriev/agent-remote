@@ -830,6 +830,31 @@ export class Monitor extends EventEmitter implements MonitorPort {
     session.usage = usage;
     this.emit(RuntimeEvent.Snapshot);
   }
+  setPermissionMode(id: string, mode: string) {
+    const session = this.sessions.get(id);
+
+    if (!session || session.permissionMode === mode) {
+      return;
+    }
+
+    session.permissionMode = mode;
+    this.emit(RuntimeEvent.Snapshot);
+  }
+  setSessionEffort(id: string, effort: Session['effort']) {
+    const session = this.sessions.get(id);
+
+    if (!session || session.effort === effort) {
+      return;
+    }
+
+    if (effort) {
+      session.effort = effort;
+    } else {
+      delete session.effort;
+    }
+
+    this.emit(RuntimeEvent.Snapshot);
+  }
   setSubagents(id: string, agents: Session['subagents']) {
     const session = this.sessions.get(id);
     const parsed = sessionSchema.shape.subagents.safeParse(agents);

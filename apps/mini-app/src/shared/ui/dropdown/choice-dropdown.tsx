@@ -18,6 +18,8 @@ export function ChoiceDropdown<Value extends string>({
   compactChevron = false,
   className,
   labelClassName,
+  triggerClassName,
+  leading,
   disabled = false,
 }: ChoiceDropdownProps<Value>) {
   return (
@@ -27,14 +29,17 @@ export function ChoiceDropdown<Value extends string>({
           <Button
             type="button"
             variant="ghost"
-            className="h-[30px] gap-[8px] rounded-[10px] border border-border bg-surface px-[8px] py-0 has-[>svg]:px-[8px] text-[12px] font-medium text-foreground hover:bg-surface hover:text-foreground focus-visible:border-border data-[state=open]:border-primary dark:hover:bg-surface"
+            className={cn(
+              "h-[30px] gap-[8px] rounded-[10px] border border-border bg-surface px-[8px] py-0 has-[>svg]:px-[8px] text-[12px] font-medium text-foreground hover:bg-surface hover:text-foreground focus-visible:border-border data-[state=open]:border-primary dark:hover:bg-surface",
+              triggerClassName,
+            )}
             aria-label={label + ": " + triggerLabel}
             title={label + ": " + triggerLabel}
             data-testid={ids.trigger}
             data-value={value}
             disabled={disabled}
           >
-            <Icon aria-hidden="true" size={15} />
+            {leading ?? <Icon aria-hidden="true" size={15} />}
             <span className={cn(compactIcon && "phone:hidden", labelClassName)}>{triggerLabel}</span>
             <ChevronDown aria-hidden="true" size={12} className={cn(compactChevron && "phone:hidden")} />
           </Button>

@@ -83,6 +83,7 @@ export const RateLimitKey = {
   PairOwner: 'pair-owner:',
   Profiles: 'profiles:',
   Attachment: 'attachment:',
+  Transcription: 'transcription:',
   LinkCode: 'link-code:',
   Link: 'link:',
 } as const;

@@ -57,8 +57,10 @@
     text-underline-offset: 0.15em;
   }
   .message-markdown blockquote {
-    padding-left: 0.9rem;
-    border-left: 3px solid var(--line);
+    padding: 0.5rem 0.8rem;
+    border-left: 3px solid var(--primary);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
     color: var(--muted);
   }
   .message-markdown table {

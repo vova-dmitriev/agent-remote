@@ -7,6 +7,7 @@ import {
   type HistoryRead,
   type HistoryMessage,
   type PermissionDecision,
+  type ReasoningEffort,
   type Session,
   sessionSchema,
   type Target,
@@ -83,4 +84,8 @@ export interface MonitorPort extends EventEmitter {
     origin?: typeof ModelOrigin.Native | typeof ModelOrigin.Transcript,
     expectedNativeRevision?: number,
   ): boolean;
+  /** The effort the device last set for a session; undefined is the agent's default. */
+  setSessionEffort(id: string, effort: ReasoningEffort | undefined): void;
+  /** The permission mode the session's screen shows, until its next hook reports one. */
+  setPermissionMode(id: string, mode: string): void;
 }

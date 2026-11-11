@@ -8,6 +8,7 @@ import {
   ErrorCode,
   FrameType,
   type ModelChoice,
+  type PermissionMode,
   type ProjectSession,
   type ServerFrame,
   type SessionFile,
@@ -25,6 +26,7 @@ export type DeviceResult = Extract<
       | typeof FrameType.RulesResult
       | typeof FrameType.SkillsResult
       | typeof FrameType.SessionModelResult
+      | typeof FrameType.SessionPermissionModeResult
       | typeof FrameType.SessionCreateResult;
   }
 >;
@@ -82,6 +84,15 @@ export class DeviceRequests {
       requestId,
       sessionId,
       choice,
+    }));
+  }
+
+  switchPermissionMode(connection: DeviceConnection, sessionId: string, mode: PermissionMode) {
+    return this.request<PermissionMode>(connection, FrameType.SessionPermissionModeResult, (requestId) => ({
+      type: FrameType.SessionPermissionMode,
+      requestId,
+      sessionId,
+      mode,
     }));
   }
 
@@ -157,6 +168,8 @@ export class DeviceRequests {
       pending.resolve(reply.file);
     } else if ('report' in reply) {
       pending.resolve(reply.report);
+    } else if ('mode' in reply) {
+      pending.resolve(reply.mode);
     } else if ('choice' in reply) {
       pending.resolve(reply.choice);
     } else if ('skills' in reply) {

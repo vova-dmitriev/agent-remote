@@ -5,7 +5,7 @@ import { sourceSessionId } from "@/entities/session"
 import { SessionActions } from "@/features/send-command"
 import { RemoveSessionItems } from "@/features/remove-session"
 import { usePinSession } from "@/features/pin-session"
-import { ModelDialog, ModelMenuItem } from "@/features/switch-model"
+import { ModelMenuItem } from "@/features/switch-model"
 import type { SessionMenuProps } from "../session-page.types"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Toast } from "@/shared/ui/toast"
@@ -17,12 +17,11 @@ import { PinSessionItem } from "./pin-session-item"
 import { sessionModels } from "./session-models"
 
 /**
- * The session's "…" menu: its model (picked in a dialog, which outlives the closed menu), interrupting the agent,
+ * The session's "…" menu: its model (the header owns the dialog), interrupting the agent,
  * pinning, and removing the session when the page can.
  */
-export function SessionMenu({ session, state, controller, switchModel, remove, onRemoved, onOpenUsage }: SessionMenuProps) {
+export function SessionMenu({ session, state, controller, switchModel, remove, onRemoved, onOpenUsage, onChooseModel }: SessionMenuProps) {
   const { t } = useTranslation()
-  const [choosing, setChoosing] = useState(false)
   /** How many times the id was copied: each copy shows its toast again. */
   const [copies, setCopies] = useState(0)
   const nativeId = sourceSessionId(session)
@@ -34,7 +33,7 @@ export function SessionMenu({ session, state, controller, switchModel, remove, o
     <>
       <SessionActions session={session} controller={controller} connection={state.connection} deviceStatus={deviceStatus}>
         {choice && switchModel ? (
-          <ModelMenuItem session={session} models={choice.models} controller={switchModel} onOpen={() => setChoosing(true)} />
+          <ModelMenuItem session={session} models={choice.models} controller={switchModel} onOpen={onChooseModel} />
         ) : null}
         <PinSessionItem pinned={pins.sessions[0]?.pinned === true} onToggle={() => void pins.toggle(session)} />
         {nativeId ? <CopySessionIdItem id={nativeId} onCopied={() => setCopies((count) => count + 1)} /> : null}
@@ -64,16 +63,6 @@ export function SessionMenu({ session, state, controller, switchModel, remove, o
         <Toast show="pin-failed" testId={SESSION_PAGE_IDS.pinFailed}>
           {t("pinFailed")}
         </Toast>
-      ) : null}
-      {choice && switchModel ? (
-        <ModelDialog
-          open={choosing}
-          onClose={() => setChoosing(false)}
-          session={session}
-          models={choice.models}
-          controller={switchModel}
-          disabled={choice.disabled}
-        />
       ) : null}
     </>
   )

@@ -7,3 +7,4 @@ export {
 export { MenuContent } from "./menu/menu-content"
 export { menuItemClass } from "./menu/menu-item-class"
 export { ChoiceDropdown } from "./choice-dropdown"
+export { chipTriggerClass } from "./menu/menu-item-class"

@@ -1,5 +1,6 @@
 export const SWITCH_MODEL_IDS = {
   open: "switch-model-open",
+  button: "switch-model-button",
   dialog: "switch-model-dialog",
   models: "switch-model",
   modelOption: "switch-model-option",
@@ -7,4 +8,12 @@ export const SWITCH_MODEL_IDS = {
   effortOption: "switch-effort-option",
   done: "switch-model-done",
   error: "switch-model-error",
+  effortChip: "switch-effort-chip",
+  effortTrigger: "switch-effort-chip-trigger",
+  effortPanel: "switch-effort-chip-panel",
+  effortChipOption: "switch-effort-chip-option",
+  contextChip: "switch-context-chip",
+  contextTrigger: "switch-context-chip-trigger",
+  contextPanel: "switch-context-chip-panel",
+  contextOption: "switch-context-chip-option",
 } as const

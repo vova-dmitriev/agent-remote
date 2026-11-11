@@ -24,6 +24,7 @@ import {
   type ServerFrame,
   sessionFileQuerySchema,
   sessionModelChoiceSchema,
+  sessionPermissionModeSchema,
   sessionPinSchema,
   sessionReadSchema,
   sessionRemoveSchema,
@@ -231,6 +232,15 @@ export class SessionsController {
     const connection = await this.liveDevice(p, id, body.generation, RelayProtocolFeature.ModelSwitchReply);
 
     return { choice: await this.requests.switchModel(connection, id, body.choice) };
+  }
+
+  /** Switches an owned Claude session's permission mode on its live device and waits for the device's answer. */
+  @Put('permission-mode')
+  async permissionMode(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() input: unknown) {
+    const body = sessionPermissionModeSchema.parse(input);
+    const connection = await this.liveDevice(p, id, body.generation, RelayProtocolFeature.SessionControls);
+
+    return { mode: await this.requests.switchPermissionMode(connection, id, body.mode) };
   }
 
   /** Sends a frame about an owned live session of this generation to its device, if the device speaks it. */

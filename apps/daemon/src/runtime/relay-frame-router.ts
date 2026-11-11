@@ -10,6 +10,7 @@ import type { RuntimeProfileRelay } from '../profiles/runtime/router/relay.js';
 import type {
   ProjectSessionsPort,
   SessionModelPort,
+  SessionPermissionModePort,
   SessionNamesPort,
   SessionRemovalPort,
 } from '../domain/ports/session-names.js';
@@ -32,6 +33,7 @@ export type RelayFrameRouterDeps = {
   names: SessionNamesPort;
   removal?: SessionRemovalPort | undefined;
   models?: SessionModelPort | undefined;
+  permissionModes?: SessionPermissionModePort | undefined;
   projects?: ProjectSessionsPort | undefined;
   /** Absent when the usage store could not open. */
   analytics?: AnalyticsPort | undefined;
@@ -103,6 +105,22 @@ export class RelayFrameRouter {
         : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
 
       relay.send({ type: FrameType.SessionModelResult, requestId: frame.requestId, reply });
+    } else if (frame.type === FrameType.SessionPermissionMode) {
+      // Like model switches, the relay sends these only for its owner's sessions on this device and waits for the answer.
+      const modes = this.deps.permissionModes;
+
+      const reply = modes
+        ? await modes.switch(frame.sessionId, frame.mode).then(
+            (mode) => ({ ok: true as const, mode }),
+            (error: unknown) => {
+              logDebug('runtime/relay-frame-router', error);
+
+              return { ok: false as const, code: codeOf(error) };
+            },
+          )
+        : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
+
+      relay.send({ type: FrameType.SessionPermissionModeResult, requestId: frame.requestId, reply });
     } else if (frame.type === FrameType.SessionCreate) {
       // The relay asks only its owner's device; the device starts sessions only in its listed projects.
       const projects = this.deps.projects;

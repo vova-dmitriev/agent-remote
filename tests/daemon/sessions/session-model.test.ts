@@ -20,6 +20,7 @@ const watching = { ...claude, id: 's-watching', capabilities: { prompt: false } 
 
 function models(sessions: Session[], screens: string[] = []) {
   const setSessionModel = vi.fn(() => true);
+  const setSessionEffort = vi.fn();
   const sendPrompt = vi.fn(async () => ({}));
   const setModel = vi.fn(async () => {});
   const pressEnter = vi.fn(async () => true);
@@ -30,12 +31,13 @@ function models(sessions: Session[], screens: string[] = []) {
       session: (id: string) => sessions.find((item) => item.id === id),
       binding: (id: string) => ({ id }),
       setSessionModel,
+      setSessionEffort,
     } as never,
     adapters: { resolve: () => ({ sendPrompt, setModel, pressEnter, readScreen }) } as never,
     wait: async () => {},
   });
 
-  return { service, setSessionModel, sendPrompt, setModel, pressEnter };
+  return { service, setSessionModel, setSessionEffort, sendPrompt, setModel, pressEnter };
 }
 
 it('switches a Codex thread from its next turn and shows the model at once', async () => {
@@ -91,4 +93,14 @@ it("confirms Claude's switch dialog itself, which offers Yes first, and leaves a
   // The model switch asked and was confirmed; the effort switch showed no dialog within the wait.
   expect(f.pressEnter).toHaveBeenCalledTimes(1);
   expect(f.sendPrompt).toHaveBeenCalledTimes(2);
+});
+
+it('records the effort the owner picked, so the snapshot shows it', async () => {
+  const f = models([claude, codex]);
+
+  await f.service.switch('s-claude', { model: 'opus', effort: 'high' });
+  await f.service.switch('s-codex', { model: 'synthetic-model' });
+
+  expect(f.setSessionEffort).toHaveBeenCalledWith('s-claude', 'high');
+  expect(f.setSessionEffort).toHaveBeenCalledWith('s-codex', undefined);
 });

@@ -28,6 +28,7 @@ import { ReadingPositionRepository } from '../reading-position/repository.js';
 import { ReadingPositionService } from '../reading-position/service.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
+import { TRANSCRIPTION_ROUTE, TranscriptionModule } from '../transcription/transcription.module.js';
 import { CoreModule, type CoreResources } from './core.module.js';
 import { HealthController } from '../health/health.controller.js';
 import { HealthRepository } from '../health/repository.js';
@@ -36,11 +37,14 @@ import { MESSAGING, RELAY_CONFIG, type RelayConfig } from './relay-config.js';
 
 // Attachment routes read the raw body themselves (a JSON-typed upload must reach them unparsed) and,
 // as before the Nest migration, never pass through the JSON parser.
-const RAW_BODY_ROUTES = Object.values(AttachmentRoute).flatMap((path) => [
-  { path, method: RequestMethod.POST },
-  { path: path + '/:attachmentId', method: RequestMethod.GET },
-  { path: path + '/:attachmentId', method: RequestMethod.HEAD },
-]);
+const RAW_BODY_ROUTES = [
+  ...Object.values(AttachmentRoute).flatMap((path) => [
+    { path, method: RequestMethod.POST },
+    { path: path + '/:attachmentId', method: RequestMethod.GET },
+    { path: path + '/:attachmentId', method: RequestMethod.HEAD },
+  ]),
+  { path: TRANSCRIPTION_ROUTE, method: RequestMethod.POST },
+];
 
 @Module({})
 export class RelayModule implements NestModule, OnModuleInit {
@@ -62,6 +66,7 @@ export class RelayModule implements NestModule, OnModuleInit {
         ContinuityModule,
         ProfilesModule,
         AttachmentsModule,
+        TranscriptionModule,
       ],
       controllers: [HealthController, PairingController, PreferencesController, ReadingPositionController],
       providers: [

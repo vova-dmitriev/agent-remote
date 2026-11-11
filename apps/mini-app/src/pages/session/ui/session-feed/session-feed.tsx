@@ -6,6 +6,7 @@ import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/lib/utils"
 import { ToastAnchor } from "@/shared/ui/toast"
+import { useMessageActions } from "@/pages/session/model/message"
 import { SESSION_FEED_IDS } from "@/pages/session/config/test-ids"
 import { useFollowMessages } from "@/pages/session/model/use-follow-messages"
 import { useHistoryEdges } from "@/pages/session/model/history/use-history-edges"
@@ -18,6 +19,7 @@ import type { SessionFeedProps } from "@/pages/session/model/types/session-feed.
 import { MessageRail } from "./rail/message-rail"
 import { HistorySkeleton } from "./loading/history-skeleton"
 import { FeedContent } from "./content/feed-content"
+import { CopiedToast } from "./footer/copied-toast"
 
 export function SessionFeed({
   sessionId,
@@ -33,8 +35,10 @@ export function SessionFeed({
   outline = NO_OUTLINE,
   onHistoryAround,
   focus,
+  onReply,
 }: SessionFeedProps) {
   const edges = useHistoryEdges(messages, onHistoryPage, newestAt)
+  const { actions, copies } = useMessageActions(onReply)
 
   const { scroll, content, settled, onScroll, onUserScroll, atBottom, activeId, jump, latest, virtualizer } = useFollowMessages(
     messages,
@@ -80,6 +84,7 @@ export function SessionFeed({
             historyStatus={historyStatus}
             available={available}
             virtualizer={virtualizer}
+            actions={actions}
           />
         </div>
       </div>
@@ -102,6 +107,7 @@ export function SessionFeed({
       ) : null}
       {/* Above the bottom button while it shows. */}
       <ToastAnchor className={atBottom ? "bottom-[12px]" : "bottom-[66px]"} />
+      <CopiedToast copies={copies} />
       {!atBottom ? (
         <Button
           variant="outline"

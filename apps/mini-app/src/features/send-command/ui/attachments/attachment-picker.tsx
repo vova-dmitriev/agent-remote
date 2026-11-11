@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import { Paperclip } from "lucide-react"
+import { Plus } from "lucide-react"
 import { feedbackText } from "@/shared/lib/i18n"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
@@ -29,13 +29,13 @@ export function AttachmentPicker({ model, disabled }: AttachmentPickerProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute bottom-[7px] left-[7px] size-[32px] rounded-full p-0 transition-[color,background-color,opacity] short:bottom-[4px] short:size-[26px]"
+        className="absolute bottom-[11px] left-[8px] size-[32px] rounded-full p-0 transition-[color,background-color,opacity] short:bottom-[4px] short:size-[26px]"
         data-testid={UPLOAD_IDS.select}
         disabled={disabled}
         aria-label={t("attachmentSelect")}
         onClick={() => input.current?.click()}
       >
-        <Paperclip aria-hidden="true" size={18} />
+        <Plus aria-hidden="true" size={20} />
       </Button>
       {model.items.length ? (
         <div className="mb-[8px] flex max-h-[104px] min-w-0 gap-[8px] overflow-x-auto">

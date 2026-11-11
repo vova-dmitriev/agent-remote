@@ -189,6 +189,7 @@ export class DeviceSocket {
             frame.type === FrameType.RulesResult ||
             frame.type === FrameType.SkillsResult ||
             frame.type === FrameType.SessionModelResult ||
+            frame.type === FrameType.SessionPermissionModeResult ||
             frame.type === FrameType.SessionCreateResult
           ) {
             requests.accept(connection, frame);

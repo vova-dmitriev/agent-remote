@@ -65,3 +65,33 @@ it('reads appended lines once, waits for a line to finish, and re-reads a replac
   expect((await collector.report({ period: AnalyticsPeriod.Today })).importing).toBeNull();
   await collector.close();
 });
+
+it("keeps a Claude session's context from its own requests, not its subagents'", async () => {
+  const project = join(directory, 'claude', 'projects', '-work-synthetic');
+
+  const sidechain = JSON.stringify({ ...JSON.parse(assistant('msg-sub', 1)), isSidechain: true }).replace(
+    '"input_tokens":1',
+    '"input_tokens":50',
+  );
+
+  await mkdir(join(project, 'synthetic-session', 'subagents'), { recursive: true });
+  await writeFile(join(project, 'synthetic-session.jsonl'), assistant('msg-1', 1));
+  await writeFile(join(project, 'synthetic-session', 'subagents', 'agent-1.jsonl'), sidechain + '\n');
+
+  const collector = AnalyticsCollector.start({
+    path: join(directory, 'analytics.sqlite'),
+    claudeHomes: [join(directory, 'claude')],
+    codexHomes: [join(directory, 'missing-codex')],
+    claudeStates: [],
+    intervalMs: 60_000,
+  });
+
+  await collector.pass();
+
+  expect(collector.sessionUsages(['synthetic-session']).get('synthetic-session')?.context).toEqual({
+    used: 1,
+    window: 200_000,
+  });
+
+  await collector.close();
+});

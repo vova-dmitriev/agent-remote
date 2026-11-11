@@ -51,7 +51,9 @@ for (const language of ['en', 'ru'] as const) {
     await expect(page.getByTestId(SESSION_PAGE_IDS.terminal)).toHaveCount(0);
     expect((await feed.boundingBox())!.y).toBeLessThanOrEqual(145);
     expect((await feed.boundingBox())!.height).toBeGreaterThan(550);
-    await expect(answer).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // Both roles are tinted cards with their author on top.
+    await expect(answer).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(answer).toHaveCSS('border-radius', '20px');
     await expect(answer.getByTestId(SESSION_FEED_IDS.text)).toHaveCSS('font-size', '15px');
     await expect(question).toHaveCSS('border-radius', '20px');
     await expect(question).toHaveAttribute('aria-label', language === 'en' ? 'You' : 'Ты');
@@ -88,7 +90,7 @@ for (const language of ['en', 'ru'] as const) {
   });
 }
 
-test('dark mobile conversation preserves a neutral user bubble and readable text', async ({ page }) => {
+test('dark mobile conversation tints each role and keeps text readable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await identity(page, '801', 'en');
 
@@ -116,14 +118,17 @@ test('dark mobile conversation preserves a neutral user bubble and readable text
   const answer = byTestId(page, SESSION_FEED_IDS.message, { 'message-id': 'dark-answer' });
 
   await expect(user).toBeVisible();
-  await expect(answer).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(answer).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-  const colors = await user.evaluate((element) => ({
+  const style = (element: Element) => ({
     background: getComputedStyle(element).backgroundColor,
     color: getComputedStyle(element).color,
-  }));
+  });
 
-  expect(colors.background).toBe('rgb(32, 36, 43)');
+  const colors = await user.evaluate(style);
+
+  // The two roles' cards differ, and the text keeps the dark theme's foreground.
+  expect(colors.background).not.toBe((await answer.evaluate(style)).background);
   expect(colors.color).toBe('rgb(232, 237, 244)');
   await page.screenshot({ path: 'artifacts/mobile-codex-chat-dark.png' });
 });

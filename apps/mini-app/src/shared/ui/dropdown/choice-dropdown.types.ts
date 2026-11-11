@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 
 interface ChoiceOption<Value extends string> {
@@ -23,5 +24,9 @@ export interface ChoiceDropdownProps<Value extends string> {
   compactChevron?: boolean
   className?: string
   labelClassName?: string
+  /** The trigger's own classes, e.g. a round chip. */
+  triggerClassName?: string
+  /** Drawn in place of the icon, e.g. a progress ring. */
+  leading?: ReactNode
   disabled?: boolean
 }

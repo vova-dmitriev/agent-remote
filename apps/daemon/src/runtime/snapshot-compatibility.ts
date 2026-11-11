@@ -24,5 +24,11 @@ export function snapshotForProtocol(snapshot: DaemonSnapshot, protocolVersion: n
     }
   }
 
+  if (protocolVersion < RelayProtocolFeature.SessionControls) {
+    for (const session of compatible.sessions) {
+      delete session.effort;
+    }
+  }
+
   return compatible;
 }

@@ -11,6 +11,8 @@ services:
       REMOTE_OPERATOR_TOKEN: ${REMOTE_OPERATOR_TOKEN:?Set REMOTE_OPERATOR_TOKEN}
       REMOTE_INPUT_ENABLED: ${REMOTE_INPUT_ENABLED:-1}
       REMOTE_PERMISSIONS_ENABLED: ${REMOTE_PERMISSIONS_ENABLED:-1}
+  whisper:
+    extends: { file: compose.yml, service: whisper }
   agents:
     build: { context: ., target: agents }
     # The relay's network: the daemons and the supervisor reach it as 127.0.0.1:3000, without TLS inside the VM.
@@ -40,3 +42,4 @@ volumes:
   caddy_config:
   agents_home:
   agents_data:
+  whisper_models:

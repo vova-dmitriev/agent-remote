@@ -1,4 +1,4 @@
-import type { ModelChoice, ProjectSession, SessionRemoval } from '@protocol';
+import type { ModelChoice, PermissionMode, ProjectSession, SessionRemoval } from '@protocol';
 
 /** Renames sessions in their agents (Claude Code, Codex); see `SessionNames`. */
 export interface SessionNamesPort {
@@ -24,6 +24,11 @@ export interface CodexThreadArchive {
 /** Switches running sessions to another model; see `SessionModelSwitch`. */
 export interface SessionModelPort {
   switch(sessionId: string, choice: ModelChoice): Promise<void>;
+}
+
+/** Switches a Claude session's permission mode; see `SessionPermissionModeSwitch`. */
+export interface SessionPermissionModePort {
+  switch(sessionId: string, mode: PermissionMode): Promise<PermissionMode>;
 }
 
 /** Starts sessions in a shared machine's projects; see `ProjectSessions`. */

@@ -73,6 +73,7 @@ export const TerminalKey = {
   Up: 'up',
   Down: 'down',
   Interrupt: 'ctrl_c',
+  ShiftTab: 'shift_tab',
 } as const;
 
 export type TerminalKey = (typeof TerminalKey)[keyof typeof TerminalKey];

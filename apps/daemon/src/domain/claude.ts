@@ -80,7 +80,18 @@ export const ClaudeModelAlias = {
   Opus: 'opus',
   Sonnet: 'sonnet',
   Haiku: 'haiku',
+  /** Opus with the long context window; `/model opus[1m]` takes it (measured 2026-11-11). */
+  Opus1m: 'opus[1m]',
 } as const;
+
+/**
+ * Context window sizes in tokens. Inferred, not measured: the standard window, and the one a `[1m]` model id names.
+ * A request that filled more than the standard window proves the long one.
+ */
+export const ClaudeContextWindow = { Standard: 200_000, Extended: 1_000_000 } as const;
+
+/** The model id suffix that asks Claude Code for the long context window. */
+export const CLAUDE_EXTENDED_CONTEXT_SUFFIX = '[1m]';
 
 /** The models the app offers for Claude Code, with the levels `claude --effort` takes. */
 export const CLAUDE_MODELS: AgentModel[] = Object.values(ClaudeModelAlias).map((id) => ({

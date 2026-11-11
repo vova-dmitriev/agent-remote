@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { AnalyticsQuery, AnalyticsReport, RateLimit, SessionUsage } from '@protocol';
 import { logDebug } from '../diagnostics/log.js';
 import { claudeLimits } from './parsers/claude-limits.js';
-import { claudeUsageRow } from './parsers/claude-usage.js';
+import { claudeContext, claudeUsageRow } from './parsers/claude-usage.js';
 import { codexUsage, type CodexFileState } from './parsers/codex-usage.js';
 import { sessionUsages, usageReport } from './report.js';
 import { UsageStore, type StoredFile, type StoredLimits } from './store.js';
@@ -201,6 +201,11 @@ export class AnalyticsCollector implements AnalyticsPort {
 
             if (row) {
               rows.push(row);
+            }
+
+            // A subagent's request names its parent session but fills its own context.
+            if (row && !line.includes('"isSidechain":true')) {
+              this.contexts.set(row.sessionId, claudeContext(row));
             }
 
             continue;

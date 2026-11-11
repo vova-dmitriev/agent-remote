@@ -1,5 +1,9 @@
 import { UsageProvider } from '@protocol';
-import { ClaudeRecordType } from '../../domain/claude.js';
+import {
+  CLAUDE_EXTENDED_CONTEXT_SUFFIX,
+  ClaudeContextWindow,
+  ClaudeRecordType,
+} from '../../domain/claude.js';
 import { count, record, text, usageRow, type UsageRow } from './usage-row.js';
 
 /**
@@ -55,4 +59,12 @@ export function claudeUsageRow(line: string): UsageRow | undefined {
     at,
     ...tokens,
   });
+}
+
+/** The context a Claude request filled: everything it read, cached or not, against the model's window. */
+export function claudeContext(row: UsageRow) {
+  const used = row.input + row.cacheRead + row.cacheWrite + row.cacheWriteLong;
+  const extended = row.model.endsWith(CLAUDE_EXTENDED_CONTEXT_SUFFIX) || used > ClaudeContextWindow.Standard;
+
+  return { used, window: extended ? ClaudeContextWindow.Extended : ClaudeContextWindow.Standard };
 }

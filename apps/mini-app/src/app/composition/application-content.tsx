@@ -56,6 +56,7 @@ export function ApplicationContent({
       rename={model.rename}
       remove={model.remove}
       switchModel={model.switchModel}
+      switchMode={model.switchMode}
       controller={commands}
       onOpenSubagent={subagent.readable ? (agentId) => subagent.open(selected.id, agentId) : undefined}
       onOpenFile={(path) => setFile({ sessionId: selected.id, path })}

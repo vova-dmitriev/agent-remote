@@ -58,6 +58,7 @@ export class SessionModelSwitch implements SessionModelPort {
     }
 
     monitor.setSessionModel(sessionId, choice.model);
+    monitor.setSessionEffort(sessionId, choice.effort);
   }
 
   /**

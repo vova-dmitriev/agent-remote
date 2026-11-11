@@ -87,6 +87,8 @@
   --color-surface: var(--surface);
   --color-highlight: color-mix(in srgb, var(--primary) 9%, var(--surface));
   --color-highlight-subtle: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  --color-message-agent: color-mix(in srgb, var(--danger-text) 6%, var(--surface));
+  --color-message-user: color-mix(in srgb, var(--primary) 8%, var(--surface));
   --color-status-muted: var(--status-muted);
   --color-status-ready: var(--status-ready);
   --color-status-busy: var(--status-busy);

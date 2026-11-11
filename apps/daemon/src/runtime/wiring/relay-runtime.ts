@@ -15,6 +15,7 @@ import type {
 import type { AnalyticsPort } from '../../analytics/collector.js';
 import type { RulesPort } from '../../rules/service.js';
 import { SessionSkillsService } from '../../skills/service.js';
+import { SessionPermissionModeSwitch } from '../../sessions/permission-mode/switch.js';
 
 type RelayRuntimeDeps = RelayLinkDeps & {
   desktopBridge: BridgeClient;
@@ -47,6 +48,7 @@ export function createRelayRuntime(deps: RelayRuntimeDeps) {
     names: deps.names,
     removal: deps.removal,
     models: deps.models,
+    permissionModes: new SessionPermissionModeSwitch({ monitor, adapters }),
     projects: deps.projects,
     analytics: deps.analytics,
     rules: deps.rules,

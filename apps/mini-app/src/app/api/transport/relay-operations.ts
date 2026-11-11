@@ -21,6 +21,7 @@ import {
   type ReadingPosition,
   type SessionRemoval,
   type ModelChoice,
+  type PermissionMode,
   type ProviderFilterValue,
   SessionListLimits,
   type ProjectSession,
@@ -128,24 +129,23 @@ export abstract class RelayOperations extends RelayCommandOperations implements 
   }
 
   pinSession(sessionId: string, generation: string, pinned: boolean) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/pin", {
-      method: "PUT",
-      body: JSON.stringify({ pinned, generation }),
-    })
+    return this.sessionCall(sessionId, "/pin", HttpRequestMethod.Put, { pinned, generation })
   }
 
   removeSession(sessionId: string, generation: string, mode: SessionRemoval) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/remove", {
-      method: "POST",
-      body: JSON.stringify({ mode, generation }),
-    })
+    return this.sessionCall(sessionId, "/remove", HttpRequestMethod.Post, { mode, generation })
+  }
+
+  switchPermissionMode(sessionId: string, generation: string, mode: PermissionMode) {
+    return this.sessionCall(sessionId, "/permission-mode", HttpRequestMethod.Put, { mode, generation })
   }
 
   switchSessionModel(sessionId: string, generation: string, choice: ModelChoice) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/model", {
-      method: "PUT",
-      body: JSON.stringify({ choice, generation }),
-    })
+    return this.sessionCall(sessionId, "/model", HttpRequestMethod.Put, { choice, generation })
+  }
+
+  private sessionCall(sessionId: string, path: string, method: HttpRequestMethod, body: object) {
+    return this.request("/sessions/" + encodeURIComponent(sessionId) + path, { method, body: JSON.stringify(body) })
   }
 
   async createProjectSession(deviceId: string, session: ProjectSession) {

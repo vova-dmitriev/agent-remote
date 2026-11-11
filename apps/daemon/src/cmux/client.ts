@@ -18,6 +18,7 @@ const CmuxKey = {
   Up: 'up',
   Down: 'down',
   CtrlC: 'ctrl+c',
+  ShiftTab: 'shift+tab',
 } as const;
 
 /** The `cmux send-key` name of each key the Terminal tab presses. */
@@ -28,6 +29,7 @@ const TERMINAL_KEYS: Record<TerminalKey, string> = {
   [TerminalKey.Up]: CmuxKey.Up,
   [TerminalKey.Down]: CmuxKey.Down,
   [TerminalKey.Interrupt]: CmuxKey.CtrlC,
+  [TerminalKey.ShiftTab]: CmuxKey.ShiftTab,
 };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
