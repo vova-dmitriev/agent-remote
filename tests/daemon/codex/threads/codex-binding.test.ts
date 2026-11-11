@@ -680,3 +680,23 @@ it('keeps an unexpected steering receipt unknown and never replays the native wr
 
   expect(steers).toBe(1);
 });
+
+it('takes prompts in a thread whose last turn failed, as after a usage-limit stop', async () => {
+  const f = await fixture('codex-desktop', (rpc) => {
+    rpc.thread.status = { type: 'systemError' };
+  });
+
+  expect(f.monitor.session(f.session.id)?.status).toBe('idle');
+
+  f.rpc.emit('notification', {
+    method: 'thread/status/changed',
+    params: { threadId: 'exact-thread', status: { type: 'active', activeFlags: [] } },
+  });
+
+  f.rpc.emit('notification', {
+    method: 'thread/status/changed',
+    params: { threadId: 'exact-thread', status: { type: 'systemError' } },
+  });
+
+  expect(f.monitor.session(f.session.id)?.status).toBe('idle');
+});

@@ -59,7 +59,13 @@ export type CodexTurnStatus = (typeof CodexTurnStatus)[keyof typeof CodexTurnSta
 export const CodexRuntimeStatus = {
   Active: 'active',
   Idle: 'idle',
+  /** The last turn failed (a usage-limit stop, say); the thread still takes a new turn. */
+  SystemError: 'systemError',
 } as const;
+
+/** Whether a Codex thread waits for a new turn: idle, or after a failed one. */
+export const codexThreadWaits = (type: unknown) =>
+  type === CodexRuntimeStatus.Idle || type === CodexRuntimeStatus.SystemError;
 
 export type CodexRuntimeStatus = (typeof CodexRuntimeStatus)[keyof typeof CodexRuntimeStatus];
 

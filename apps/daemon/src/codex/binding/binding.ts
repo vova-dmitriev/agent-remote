@@ -5,6 +5,7 @@ import {
   CodexSortDirection,
   CodexMethod,
   CodexRuntimeStatus,
+  codexThreadWaits,
   CodexItemType,
   CodexTurnStatus,
   CodexActiveFlag,
@@ -93,7 +94,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
 
   if (statusType === CodexRuntimeStatus.Active) {
     initialStatus = SessionStatus.Running;
-  } else if (statusType === CodexRuntimeStatus.Idle) {
+  } else if (codexThreadWaits(statusType)) {
     initialStatus = SessionStatus.Idle;
   }
 
@@ -476,7 +477,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
     if (frame.method === CodexMethod.ThreadStatusChanged) {
       const status = object(params.status);
 
-      session.status = status.type === CodexRuntimeStatus.Idle ? SessionStatus.Idle : SessionStatus.Unknown;
+      session.status = codexThreadWaits(status.type) ? SessionStatus.Idle : SessionStatus.Unknown;
 
       if (status.type === CodexRuntimeStatus.Active) {
         session.status = SessionStatus.Running;

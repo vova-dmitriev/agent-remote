@@ -7,8 +7,13 @@ import type { CodexThreadFile } from './auto-continue.js';
 const LOOKBACK_MS = 8 * 24 * 3_600_000;
 /** The stopped turn and the agent's last steps before it fit well inside this much of a rollout's end. */
 const TAIL_BYTES = 256 * 1024;
+/** A subagent thread's `source` is JSON naming its spawn. */
+const SUBAGENT_SOURCE = '%"subagent"%';
 
-/** Unarchived Codex threads updated since `since` (and within a week), newest first, from Codex's state database. */
+/**
+ * Unarchived Codex threads updated since `since` (and within a week), newest first, from Codex's state database.
+ * Subagents are left out: one goes on when its parent does.
+ */
 export async function recentCodexThreads(
   home: string,
   since: number,
@@ -27,9 +32,9 @@ export async function recentCodexThreads(
   try {
     return db
       .prepare(
-        'SELECT id, rollout_path AS rolloutPath FROM threads WHERE archived=0 AND updated_at_ms>=? ORDER BY updated_at_ms DESC LIMIT 100',
+        'SELECT id, rollout_path AS rolloutPath FROM threads WHERE archived=0 AND source NOT LIKE ? AND updated_at_ms>=? ORDER BY updated_at_ms DESC LIMIT 100',
       )
-      .all(Math.max(since, now - LOOKBACK_MS)) as CodexThreadFile[];
+      .all(SUBAGENT_SOURCE, Math.max(since, now - LOOKBACK_MS)) as CodexThreadFile[];
   } finally {
     db.close();
   }
