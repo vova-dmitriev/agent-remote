@@ -243,7 +243,10 @@ describe('Codex exact source binding and command dispatch', () => {
       expect(f.rpc.calls.filter((call) => call.method === 'turn/start')).toEqual([
         {
           method: 'turn/start',
-          params: { threadId: 'exact-thread', input: [{ type: 'text', text: 'Synthetic remote prompt' }] },
+          params: {
+            threadId: 'exact-thread',
+            input: [{ type: 'text', text: 'Synthetic remote prompt', text_elements: [] }],
+          },
         },
       ]);
 
@@ -622,7 +625,7 @@ it('steers only explicit immediate prompts into the exact active Codex turn with
       params: {
         threadId: 'exact-thread',
         expectedTurnId: 'remote-turn',
-        input: [{ type: 'text', text: 'Synthetic immediate' }],
+        input: [{ type: 'text', text: 'Synthetic immediate', text_elements: [] }],
       },
     },
   ]);

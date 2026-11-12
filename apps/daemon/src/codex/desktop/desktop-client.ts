@@ -5,6 +5,7 @@ import {
   CodexRuntimeStatus,
   CodexItemType,
   CodexContentType,
+  codexTextInput,
   CodexTurnStatus,
 } from '../../domain/codex/codex.js';
 import { RuntimeEvent } from '../../domain/runtime.js';
@@ -476,7 +477,7 @@ export class DesktopCodexClient extends EventEmitter {
             CodexDesktopMethod.ThreadFollowerSteerTurn,
             {
               conversationId: this.threadId,
-              input: [{ type: CodexContentType.Text, text }],
+              input: [codexTextInput(text)],
               restoreMessage: {
                 id: randomUUID(),
                 text,

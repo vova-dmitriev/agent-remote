@@ -47,6 +47,9 @@ export const CodexContentType = {
 
 export type CodexContentType = (typeof CodexContentType)[keyof typeof CodexContentType];
 
+/** Codex Desktop reads `text_elements` on every text input it keeps as turn params; without it the thread page crashes. */
+export const codexTextInput = (text: string) => ({ type: CodexContentType.Text, text, text_elements: [] });
+
 export const CodexTurnStatus = {
   InProgress: 'inProgress',
   Completed: 'completed',

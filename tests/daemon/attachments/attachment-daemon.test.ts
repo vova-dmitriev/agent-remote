@@ -106,7 +106,7 @@ describe('private daemon attachments', () => {
     const file = { descriptor, path: '/private/generated.bin' };
 
     expect(codexAttachmentInput('Review', [image, file])).toEqual([
-      { type: 'text', text: attachmentPrompt('Review', [file]) },
+      { type: 'text', text: attachmentPrompt('Review', [file]), text_elements: [] },
       { type: 'localImage', path: image.path },
     ]);
   });

@@ -9,7 +9,7 @@ import {
   CodexItemType,
   CodexTurnStatus,
   CodexActiveFlag,
-  CodexContentType,
+  codexTextInput,
   JSON_RPC_INVALID_REQUEST,
 } from '../../domain/codex/codex.js';
 import {
@@ -556,9 +556,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
             await rpc.request(CodexMethod.TurnSteer, {
               threadId: options.threadId,
               expectedTurnId,
-              input: attachments.length
-                ? codexAttachmentInput(text, attachments)
-                : [{ type: CodexContentType.Text, text }],
+              input: attachments.length ? codexAttachmentInput(text, attachments) : [codexTextInput(text)],
             }),
           );
 
@@ -580,9 +578,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
           const result = object(
             await rpc.request(CodexMethod.TurnStart, {
               threadId: options.threadId,
-              input: attachments.length
-                ? codexAttachmentInput(text, attachments)
-                : [{ type: CodexContentType.Text, text }],
+              input: attachments.length ? codexAttachmentInput(text, attachments) : [codexTextInput(text)],
               ...(modelChoice
                 ? { model: modelChoice.model, ...(modelChoice.effort ? { effort: modelChoice.effort } : {}) }
                 : {}),

@@ -1,4 +1,4 @@
-import { CodexContentType } from '../../domain/codex/codex.js';
+import { CodexContentType, codexTextInput } from '../../domain/codex/codex.js';
 import { AttachmentKind } from '@protocol';
 import { type PreparedAttachment } from '../types.js';
 
@@ -18,7 +18,7 @@ export function codexAttachmentInput(text: string, attachments: readonly Prepare
   const prompt = attachmentPrompt(text, files);
 
   return [
-    ...(prompt ? [{ type: CodexContentType.Text, text: prompt }] : []),
+    ...(prompt ? [codexTextInput(prompt)] : []),
     ...attachments
       .filter((item) => item.descriptor.kind === AttachmentKind.Image)
       .map(({ path }) => ({ type: CodexContentType.LocalImage, path })),
