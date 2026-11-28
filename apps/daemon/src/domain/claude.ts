@@ -74,14 +74,17 @@ export const ClaudeUsageWindowMinutes = {
   seven_day: 10_080,
 } as const;
 
-/** Claude Code's model aliases (`claude --model`): each names the latest model of its family. */
-export const ClaudeModelAlias = {
-  Fable: 'fable',
-  Opus: 'opus',
-  Sonnet: 'sonnet',
-  Haiku: 'haiku',
-  /** Opus with the long context window; `/model opus[1m]` takes it (measured 2026-11-11). */
-  Opus1m: 'opus[1m]',
+/**
+ * The models the app offers for Claude Code, by their full ids so the list names the real model. `claude --model`
+ * takes them and the `[1m]` form; the aliases opus, sonnet, haiku and fable resolved to these (measured 2026-11-29).
+ */
+export const ClaudeModelId = {
+  Fable: 'claude-fable-5-2',
+  Opus: 'claude-opus-5-5',
+  Sonnet: 'claude-sonnet-5-5',
+  Haiku: 'claude-haiku-5-5',
+  /** Opus with the long context window. */
+  Opus1m: 'claude-opus-5-5[1m]',
 } as const;
 
 /**
@@ -94,7 +97,7 @@ export const ClaudeContextWindow = { Standard: 200_000, Extended: 1_000_000 } as
 export const CLAUDE_EXTENDED_CONTEXT_SUFFIX = '[1m]';
 
 /** The models the app offers for Claude Code, with the levels `claude --effort` takes. */
-export const CLAUDE_MODELS: AgentModel[] = Object.values(ClaudeModelAlias).map((id) => ({
+export const CLAUDE_MODELS: AgentModel[] = Object.values(ClaudeModelId).map((id) => ({
   id,
   efforts: [
     ReasoningEffort.Low,

@@ -16,6 +16,11 @@ export const SESSION_CREATE_IDS = {
   provider: { root: "create-provider", trigger: "create-provider-trigger", panel: "create-provider-panel" },
   claude: "create-provider-claude",
   codex: "create-provider-codex",
-  project: { root: "create-project", trigger: "create-project-trigger", panel: "create-project-panel" },
+  project: {
+    root: "create-project",
+    trigger: "create-project-trigger",
+    panel: "create-project-panel",
+    search: "create-project-search",
+  },
   projectOption: "create-project-option",
 } as const

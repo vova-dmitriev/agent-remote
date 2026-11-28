@@ -1,4 +1,5 @@
-import { useLayoutEffect, type ReactNode } from "react"
+import { useLayoutEffect, useState, type ReactNode } from "react"
+import { CommandActionType } from "@protocol"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Textarea } from "@/shared/ui/textarea"
 import { composerState } from "@/features/send-command/lib/composer-state"
@@ -7,6 +8,7 @@ import { COMMAND_IDS } from "@/features/send-command/config/test-ids"
 import { AttachmentPicker } from "../attachments/attachment-picker"
 import { SkillsMenu } from "../slash/skills-menu"
 import { SendButton } from "./controls/send-button"
+import { StopButton } from "./controls/stop-button"
 import { AttachButton } from "./controls/attach-button"
 import { useSlashSkills } from "@/features/send-command/model/slash/use-slash-skills"
 
@@ -23,6 +25,9 @@ export interface ComposerPromptProps {
 
 export function ComposerPrompt({ controller, session, state, prompt, slash, t, voice }: ComposerPromptProps) {
   const input = slash.input
+  const [focused, setFocused] = useState(false)
+  // While the agent works, Stop stands in for Send unless the owner is typing a prompt or has attached files.
+  const stop = state.interruptible && !(focused && state.hasText) && !state.hasAttachments
 
   // The prompt grows with its lines up to its max height, then scrolls. CSS field-sizing does this only in newer
   // WebKit (Telegram on macOS and iOS), so the height follows the content here.
@@ -51,8 +56,14 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
           value={prompt}
           onChange={(event) => slash.change(event.target.value, event.target.selectionStart)}
           onSelect={(event) => slash.position(event.currentTarget.selectionStart)}
-          onFocus={(event) => slash.focus(event.target.selectionStart)}
-          onBlur={slash.dismiss}
+          onFocus={(event) => {
+            setFocused(true)
+            slash.focus(event.target.selectionStart)
+          }}
+          onBlur={() => {
+            setFocused(false)
+            slash.dismiss()
+          }}
           placeholder={t(state.promptDisabled ? "composerUnavailable" : "composerPlaceholder")}
           disabled={state.promptDisabled}
           onKeyDown={(event) => {
@@ -64,7 +75,11 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
           rows={1}
         />
         {voice}
-        <SendButton disabled={state.sendDisabled} />
+        {stop ? (
+          <StopButton disabled={state.interruptDisabled} onStop={() => void controller.action({ type: CommandActionType.Interrupt })} />
+        ) : (
+          <SendButton disabled={state.sendDisabled} />
+        )}
       </div>
     </div>
   )

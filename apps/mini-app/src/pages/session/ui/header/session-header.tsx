@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { ArrowLeft } from "lucide-react"
-import { ConnectionStatus, DeviceStatus } from "@protocol"
+import { ConnectionStatus } from "@protocol"
 import { SessionAvailability, sourceNames, sessionStatusLabel, sessionTitle, sourceTextClass } from "@/entities/session"
 import { SessionTitle } from "@/features/rename-session"
-import { InterruptButton } from "@/features/send-command"
 import { ModelButton, ModelDialog } from "@/features/switch-model"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
@@ -15,7 +14,7 @@ import { ChatSearchButton } from "../search/chat-search-button"
 import { SessionMenu } from "./session-menu"
 import { sessionModels } from "./session-models"
 
-/** The back arrow, the session's pill (title, search, rules, status, "…" menu), and its model and Panic buttons. */
+/** The back arrow, the session's pill (title, search, rules, status, "…" menu), and its model button. */
 export function SessionHeader({
   session,
   state,
@@ -33,7 +32,6 @@ export function SessionHeader({
   const { t } = useTranslation()
   // The model dialog outlives the closed "…" menu, and the brain button opens it too.
   const [choosing, setChoosing] = useState(false)
-  const deviceStatus = state.snapshot?.deviceStatus ?? DeviceStatus.Offline
   const choice = switchModel ? sessionModels(session, state) : null
 
   return (
@@ -90,7 +88,6 @@ export function SessionHeader({
         />
       </div>
       {choice ? <ModelButton onOpen={() => setChoosing(true)} disabled={choice.disabled} /> : null}
-      <InterruptButton session={session} controller={controller} connection={state.connection} deviceStatus={deviceStatus} />
       {choice && switchModel ? (
         <ModelDialog
           open={choosing}

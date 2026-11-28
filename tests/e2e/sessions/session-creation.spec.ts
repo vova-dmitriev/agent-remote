@@ -20,9 +20,11 @@ for (const provider of ['claude', 'codex'] as const) {
     await page.goto('/');
     await page.getByTestId(SESSION_CREATE_IDS.toggle).click();
 
-    if (provider === 'claude') {
+    await expect(page.getByTestId(SESSION_CREATE_IDS.provider.trigger)).toHaveAttribute('data-value', 'claude');
+
+    if (provider === 'codex') {
       await page.getByTestId(SESSION_CREATE_IDS.provider.trigger).click();
-      await page.getByTestId(SESSION_CREATE_IDS.claude).click();
+      await page.getByTestId(SESSION_CREATE_IDS.codex).click();
     }
 
     await page.getByTestId(SESSION_CREATE_IDS.submit).click();
@@ -92,6 +94,8 @@ test("creates a Codex session on a model of the device's own sign-in, or on its 
   await identity(page, '801', 'en');
   await page.goto('/');
   await page.getByTestId(SESSION_CREATE_IDS.toggle).click();
+  await page.getByTestId(SESSION_CREATE_IDS.provider.trigger).click();
+  await page.getByTestId(SESSION_CREATE_IDS.codex).click();
 
   await expect(page.getByTestId(SESSION_CREATE_IDS.model.trigger)).toHaveText('Default model');
   await page.getByTestId(SESSION_CREATE_IDS.model.trigger).click();
@@ -128,8 +132,26 @@ test('continues a pasted session id in a new session', async ({ page }) => {
 
   expect(delivered[0]?.action).toEqual({
     type: 'create_session',
-    provider: 'codex',
+    provider: 'claude',
     cwd: '/synthetic/project',
     resume: 'synthetic-thread-id',
   });
+});
+
+test('filters the project folders by the search text', async ({ page }) => {
+  const { sockets, deviceId } = deviceFixture();
+  const snapshot = sessionSnapshot(deviceId);
+
+  snapshot.sessions[0]!.cwd = '/synthetic/project';
+  snapshot.sessions[0]!.capabilities.createSession = true;
+  sockets[0]!.send(JSON.stringify({ type: 'snapshot', snapshot, connectors: [] }));
+  await identity(page, '801', 'en');
+  await page.goto('/');
+  await page.getByTestId(SESSION_CREATE_IDS.toggle).click();
+  await page.getByTestId(SESSION_CREATE_IDS.project.trigger).click();
+  await expect(page.getByTestId(SESSION_CREATE_IDS.projectOption)).toHaveCount(1);
+  await page.getByTestId(SESSION_CREATE_IDS.project.search).fill('PROJ');
+  await expect(page.getByTestId(SESSION_CREATE_IDS.projectOption)).toHaveCount(1);
+  await page.getByTestId(SESSION_CREATE_IDS.project.search).fill('elsewhere');
+  await expect(page.getByTestId(SESSION_CREATE_IDS.projectOption)).toHaveCount(0);
 });

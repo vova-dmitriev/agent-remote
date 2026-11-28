@@ -4,7 +4,7 @@ import { useTranslation } from "@/shared/lib/hooks"
 import { ChoiceDropdown } from "@/shared/ui/dropdown"
 import { chipFieldClass, chipLabelClass } from "../config/chip-classes"
 import { SESSION_CREATE_IDS } from "../config/test-ids"
-import { effortOptions, modelOptions } from "../model/launch-options"
+import { effortOptions, modelLabel, modelOptions } from "../model/launch-options"
 
 interface ModelEffortFieldsProps {
   /** The models to offer; none hides the fields. */
@@ -44,7 +44,7 @@ export function ModelEffortFields({
         value={modelId}
         onChange={onModelChange}
         label={t("sessionModel")}
-        triggerLabel={modelId === "" ? emptyLabel : modelId}
+        triggerLabel={modelId === "" ? emptyLabel : modelLabel(modelId)}
         icon={Cpu}
         ids={SESSION_CREATE_IDS.model}
         className={chipFieldClass}

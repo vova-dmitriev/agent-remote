@@ -16,6 +16,8 @@ export function SendButton({ disabled }: { disabled: boolean }) {
       data-testid={COMMAND_IDS.send}
       aria-label={t("sendShort")}
       disabled={disabled}
+      // Keeps the prompt focused, so the press lands on Send instead of the Stop a blur would put in its place.
+      onMouseDown={(event) => event.preventDefault()}
     >
       <ArrowUp aria-hidden="true" size={20} />
     </Button>

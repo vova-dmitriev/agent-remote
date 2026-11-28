@@ -44,6 +44,17 @@ export function profileOptions(
   return [{ value: "", label: nativeLabel, testId }, ...entries, ...missing]
 }
 
+const CLAUDE_MODEL_ID = /^claude-([a-z]+)-(\d+)-(\d+)(\[1m\])?$/
+
+/** A model's name as people know it: claude-opus-5-5[1m] reads "Opus 5.5 · 1M"; other ids stay as they are. */
+export function modelLabel(id: string) {
+  const [, family = "", major, minor, long] = CLAUDE_MODEL_ID.exec(id) ?? []
+
+  if (!family) return id
+
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${major}.${minor}${long ? " · 1M" : ""}`
+}
+
 export function modelOptions(models: ProfileModel[], modelId: string, emptyLabel: string, translate: Translate): LaunchOption<string>[] {
   const testId = SESSION_CREATE_IDS.modelOption
   const listed = models.some((entry) => entry.id === modelId)
@@ -51,7 +62,7 @@ export function modelOptions(models: ProfileModel[], modelId: string, emptyLabel
   const missing =
     modelId !== "" && !listed ? unavailable(modelId, translate("sessionSelectedModelUnavailable", { model: modelId }), testId) : []
 
-  const entries = models.map((entry) => ({ value: entry.id, label: entry.id, testId }))
+  const entries = models.map((entry) => ({ value: entry.id, label: modelLabel(entry.id), testId }))
 
   return [{ value: "", label: emptyLabel, testId }, ...missing, ...entries]
 }

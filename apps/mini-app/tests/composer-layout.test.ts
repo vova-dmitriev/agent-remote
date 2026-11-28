@@ -8,6 +8,7 @@ import { COMMAND_IDS } from "../src/features/send-command"
 import { ChipsRow } from "../src/features/send-command/ui/composer/chips-row"
 import { SendButton } from "../src/features/send-command/ui/composer/controls/send-button"
 import { withSlash } from "../src/features/send-command/lib/slash-skills"
+import { modelLabel } from "../src/features/create-session/model/launch-options"
 
 const render = (element: ReturnType<typeof createElement>, language: Language = Language.En) =>
   renderToStaticMarkup(createElement(I18nextProvider, { i18n: createLanguageInstance(language) }, element))
@@ -34,4 +35,12 @@ it("shows Send as the round arrow, named for screen readers in both languages", 
   expect(html).toContain("bg-foreground")
   expect(html).not.toContain("bg-error")
   expect(render(createElement(SendButton, { disabled: false }), Language.Ru)).toContain('aria-label="Отправить"')
+})
+
+it("names Claude models as people know them and leaves other ids alone", () => {
+  expect(modelLabel("claude-opus-5-5")).toBe("Opus 5.5")
+  expect(modelLabel("claude-fable-5-2")).toBe("Fable 5.2")
+  expect(modelLabel("claude-opus-5-5[1m]")).toBe("Opus 5.5 · 1M")
+  expect(modelLabel("gpt-5.5-codex")).toBe("gpt-5.5-codex")
+  expect(modelLabel("opus")).toBe("opus")
 })

@@ -17,7 +17,7 @@ export function useSessionCreation(
   projectPaths: readonly string[] = [],
 ) {
   const [open, setOpen] = useState(false)
-  const [provider, updateProvider] = useState<AgentProvider>(AgentProvider.Codex)
+  const [provider, updateProvider] = useState<AgentProvider>(AgentProvider.Claude)
   const [projectId, setProjectId] = useState("")
   const [profileId, setProfileId] = useState("")
   const [modelId, setModelId] = useState("")
