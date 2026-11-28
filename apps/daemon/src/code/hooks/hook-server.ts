@@ -457,7 +457,15 @@ export async function startHookServer(options: Options) {
           attached ? { verifiedTerminal: true } : undefined,
         );
 
-        const session = options.monitor.findClaude(connector, hook.session_id)!;
+        const session = options.monitor.findClaude(connector, hook.session_id);
+
+        // The monitor ignored the hook: a SessionEnd of another Claude run in this terminal.
+        if (!session) {
+          writeFrame(socket, { type: IpcMessageType.HookResult, output: {} });
+          socket.end();
+
+          return;
+        }
 
         if (hook.transcript_path) {
           options.onTranscript?.(session.id, hook.transcript_path);

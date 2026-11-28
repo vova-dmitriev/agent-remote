@@ -183,6 +183,15 @@ export class Monitor extends EventEmitter implements MonitorPort {
     const key = JSON.stringify(target);
     let session = [...this.sessions.values()].find((s) => JSON.stringify(s.target) === key);
 
+    // Another Claude run in this terminal (a nested `claude -p`) ends only itself, never the session bound here.
+    if (
+      session &&
+      hook.hook_event_name === ClaudeHookEvent.SessionEnd &&
+      session.claudeSessionId !== hook.session_id
+    ) {
+      return [];
+    }
+
     const started = hook.hook_event_name === ClaudeHookEvent.SessionStart;
     // A hook from a confirmed terminal proves which session runs there, like a SessionStart seen live.
     const terminal = options.verifiedTerminal === true;

@@ -33,6 +33,9 @@ export type ClaudeRecordType = (typeof ClaudeRecordType)[keyof typeof ClaudeReco
 /** Claude Code's permission modes, as hooks report them in `permission_mode`. */
 export const ClaudePermissionMode = { Bypass: 'bypassPermissions' } as const;
 
+/** How a Claude process was started, as it records in `~/.claude/sessions/<pid>.json`; `claude -p` records `sdk-cli`. */
+export const ClaudeEntrypoint = { Cli: 'cli' } as const;
+
 /** Claude's shell tool, the one whose input is a command line. */
 export const ClaudeShellTool = 'Bash';
 

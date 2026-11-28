@@ -12,6 +12,7 @@ import { loadConfig, localSecret, multiUserMode, socketPath, stateDirectory } fr
 import { readRelayStatus, relayStatusIsLive } from './diagnostics/relay-status.js';
 import { requestLocal } from './code/hooks/ipc.js';
 import { deliverHook, hookTargets } from './code/hooks/hook-delivery.js';
+import { headlessClaude } from './code/headless-claude.js';
 import { hookHoldTimeoutMs } from './code/hooks/input/hook-timeout.js';
 import { installHooks, uninstallHooks } from './code/hooks/install-hooks.js';
 import { startDaemon } from './main.js';
@@ -314,6 +315,14 @@ export async function runCli(argv = process.argv.slice(2)) {
 
       const payload = JSON.parse(input);
       const agent = args.includes(CODEX_HOOK_FLAG) ? HookAgent.Codex : HookAgent.Claude;
+      const terminal = process.env.CLAUDE_REMOTE_WRAPPER_ID ?? hookCmuxSurface(process.env).cmuxSurface;
+
+      // A `claude -p` run from inside a remote session is not that terminal's session: leave it unobserved.
+      if (agent === HookAgent.Claude && terminal && (await headlessClaude(process.ppid))) {
+        process.stdout.write('{}\n');
+
+        return;
+      }
 
       // The CLI daemon and a desktop companion both watch this Mac's sessions; the first decision answers.
       const output = await deliverHook(
