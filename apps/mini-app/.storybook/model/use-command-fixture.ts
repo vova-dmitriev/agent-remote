@@ -33,6 +33,7 @@ export function useCommandFixture(): CommandController {
       saveEdit: () => false,
       cancelEdit: () => {},
       sendNow: () => {},
+      resend: () => {},
       canSendNow: () => false,
     },
     attachments: {

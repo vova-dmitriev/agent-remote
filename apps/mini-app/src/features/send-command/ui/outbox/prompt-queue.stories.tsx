@@ -29,6 +29,7 @@ const queue = {
   saveEdit: () => true,
   cancelEdit: () => {},
   sendNow: () => {},
+  resend: () => {},
   canSendNow: () => true,
 }
 
@@ -62,6 +63,7 @@ export const EditValidationError: Story = {
 export const SendNowUnavailable: Story = { args: { queue: { ...queue, canSendNow: () => false } } }
 export const Accepted: Story = { args: { queue: { ...queue, items: [{ ...item, status: PromptStatus.Accepted }] } } }
 export const Unconfirmed: Story = { args: { queue: { ...queue, items: [{ ...item, status: PromptStatus.Unknown }] } } }
+export const Stale: Story = { args: { queue: { ...queue, items: [{ ...item, status: PromptStatus.Stale }] } } }
 export const Failed: Story = {
   args: { queue: { ...queue, items: [{ ...item, status: PromptStatus.Failed, code: ErrorCode.INVALID_PROMPT }] } },
 }

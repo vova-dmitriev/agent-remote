@@ -145,7 +145,7 @@ export const en = {
   promptAccepted: "Waiting for confirmation…",
   promptUnknown: "Delivery unconfirmed · queue paused",
   promptFailed: "Not delivered · remove to continue",
-  promptStale: "Session changed · remove and send again",
+  promptStale: "Session changed · not sent yet",
   checkDelivery: "Check delivery",
   cancelQueuedPrompt: "Remove queued message",
   promptOutboxFull: "The message queue is full. Remove an unsent message before adding another.",

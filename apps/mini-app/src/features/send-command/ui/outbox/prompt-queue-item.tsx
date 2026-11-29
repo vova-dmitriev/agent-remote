@@ -66,6 +66,11 @@ export function PromptQueueItem({ item, queue }: PromptQueueItemProps) {
           </Button>
         </>
       ) : null}
+      {item.status === PromptStatus.Stale ? (
+        <Button type="button" variant="secondary" data-testid={COMMAND_IDS.resendQueued} onClick={() => queue.resend(id)}>
+          {t("resendQueued")}
+        </Button>
+      ) : null}
       {item.status === PromptStatus.Unknown || item.status === PromptStatus.Accepted ? (
         <Button type="button" variant="ghost" data-testid={COMMAND_IDS.checkQueued} onClick={() => queue.check(id)}>
           {t("checkDelivery")}

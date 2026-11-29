@@ -4,10 +4,10 @@ import { COMMAND_IDS } from '@/features/send-command/config/test-ids.js';
 import { UPLOAD_IDS } from '@/features/send-command/ui/attachments/test-ids.js';
 import { SESSION_CARD_IDS } from '@/entities/session/config/test-ids.js';
 import { SESSION_PAGE_IDS } from '@/pages/session/config/test-ids.js';
-import { test, delivered, deviceFixture } from '../support/relay/relay-fixture.js';
-import { sessionSnapshot } from '../support/fixtures/session-fixtures.js';
-import { identity } from '../support/relay/identity.js';
-import { byTestId } from '../support/ui/testid.js';
+import { test, delivered, deviceFixture } from '../../support/relay/relay-fixture.js';
+import { sessionSnapshot } from '../../support/fixtures/session-fixtures.js';
+import { identity } from '../../support/relay/identity.js';
+import { byTestId } from '../../support/ui/testid.js';
 
 async function sourceStatus(status: SourceStatus, attachments = false) {
   const { sockets, deviceId, relay } = deviceFixture();

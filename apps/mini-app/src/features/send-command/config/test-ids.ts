@@ -27,6 +27,7 @@ export const COMMAND_IDS = {
   cancelQueued: "prompt-queue-cancel",
   checkQueued: "prompt-queue-check",
   retryQueued: "prompt-queue-retry",
+  resendQueued: "prompt-queue-resend",
   editQueued: "prompt-queue-edit",
   sendQueuedNow: "prompt-queue-send-now",
   queuedEditor: "prompt-queue-editor",
