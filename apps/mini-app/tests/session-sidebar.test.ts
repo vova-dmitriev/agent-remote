@@ -2,9 +2,11 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { I18nextProvider } from "react-i18next"
 import { expect, it } from "vitest"
-import { IntegrationState, Language, SessionStatus, StatusConfidence, type Session } from "@protocol"
+import { IntegrationState, Language, MessageRole, SessionStatus, StatusConfidence, type Session } from "@protocol"
 import { createLanguageInstance } from "../src/shared/lib/i18n/index.js"
 import { SessionCard } from "../src/entities/session/ui/session-card.js"
+import { SESSION_CARD_IDS } from "../src/entities/session/config/test-ids.js"
+import { withLastMessageAt } from "../src/entities/session/lib/snapshot-recency.js"
 import { SessionStatusTone, ProviderFilterValue } from "../src/entities/session/config/session-values.js"
 import { sessionStatusTone } from "../src/entities/session/lib/status-tone.js"
 import { sessionFolder, sessionPath } from "../src/entities/session/lib/labels.js"
@@ -12,7 +14,7 @@ import { sessionsAwaitingInput, sortByRecency } from "../src/entities/session/li
 import { mergeSessionPages } from "../src/entities/session/model/pagination/merge-pages.js"
 import { filterSessions, matchParts } from "../src/widgets/session-sidebar/lib/sidebar-search.js"
 import { groupByProject, PINNED_GROUP } from "../src/entities/session/lib/projects/group-by-project.js"
-import { relativeTime } from "../src/widgets/session-sidebar/lib/sidebar-format.js"
+import { relativeTime } from "../src/shared/lib/time/relative-time.js"
 import { sessionSnapshot } from "../../../tests/e2e/support/fixtures/session-fixtures.js"
 
 const NOW = new Date(2026, 9, 19, 15, 0).getTime()
@@ -153,4 +155,40 @@ it("lists a restarted conversation under its newest session though the snapshot 
   const restarted = at(terminal, 1, { id: "aaa-restarted", createdAt: NOW - 2 * MINUTE })
 
   expect(mergeSessionPages([restarted, untimed, dead], []).map((session) => session.id)).toEqual(["aaa-restarted"])
+})
+
+it("shows on each card when the newest message came, blue for the agent and grey for the owner", () => {
+  const card = (role?: MessageRole) =>
+    renderToStaticMarkup(
+      createElement(
+        I18nextProvider,
+        { i18n: createLanguageInstance(Language.En) },
+        createElement(SessionCard, {
+          session: { ...terminal, lastMessageAt: Date.now() - 4 * 60_000, ...(role ? { lastMessageRole: role } : {}) },
+          onSelect: () => {},
+        }),
+      ),
+    )
+
+  const time = (html: string) => new RegExp(`<span class="([^"]*)" data-testid="${SESSION_CARD_IDS.time}"([^>]*)>([^<]*)<`).exec(html)
+  const agent = time(card(MessageRole.Assistant))
+  const owner = time(card(MessageRole.User))
+
+  expect(agent?.[2]).toContain('data-author="assistant"')
+  expect(agent?.[3]).toBe("4m")
+  expect(agent?.[1]?.split(" ")).toContain("text-primary")
+  expect(owner?.[2]).toContain('data-author="user"')
+  expect(owner?.[3]).toBe("4m")
+  expect(owner?.[1]?.split(" ")).not.toContain("text-primary")
+  expect(time(card())?.[2]).not.toContain("data-author")
+})
+
+it("moves the newest message's author with its time on a live message", () => {
+  const snapshot = sessionSnapshot("device")
+  const id = snapshot.sessions[0]!.id
+  const later = (snapshot.sessions[0]!.lastMessageAt ?? 0) + 1_000
+  const next = withLastMessageAt(snapshot, id, later, MessageRole.User)
+
+  expect(next?.sessions[0]).toMatchObject({ lastMessageAt: later, lastMessageRole: MessageRole.User })
+  expect(withLastMessageAt(next, id, later - 5_000, MessageRole.Assistant)).toBe(next)
 })

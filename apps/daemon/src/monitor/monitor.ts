@@ -247,6 +247,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
         ...(session?.title ? { title: session.title } : {}),
         ...(session?.model ? { model: session.model } : {}),
         ...(session?.lastMessageAt !== undefined ? { lastMessageAt: session.lastMessageAt } : {}),
+        ...(session?.lastMessageRole ? { lastMessageRole: session.lastMessageRole } : {}),
         ...(session?.subagents && session.claudeSessionId === hook.session_id
           ? { subagents: session.subagents }
           : {}),
@@ -1067,6 +1068,10 @@ export class Monitor extends EventEmitter implements MonitorPort {
       const shown = this.shown(session);
 
       this.images.offer(session.id, message.data);
+
+      if (message.data.occurredAt >= (session.lastMessageAt ?? 0)) {
+        session.lastMessageRole = message.data.role;
+      }
 
       session.lastMessageAt = Math.max(session.lastMessageAt ?? 0, message.data.occurredAt);
       this.persistNative(session);

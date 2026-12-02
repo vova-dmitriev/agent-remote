@@ -144,6 +144,8 @@ export const sessionSchema = z
     binding: z.enum(BindingState),
     lastEventAt: time,
     lastMessageAt: time.optional(),
+    /** Who wrote the message at `lastMessageAt`: the owner or the agent. */
+    lastMessageRole: z.enum(MessageRole).optional(),
     /** When the owner created the session from the app; it orders the session until its first message. */
     createdAt: time.optional(),
     /** Present only when the owner pinned the session; the device keeps pins and puts them in its snapshot. */

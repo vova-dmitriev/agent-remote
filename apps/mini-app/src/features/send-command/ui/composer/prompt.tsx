@@ -91,4 +91,4 @@ const promptFrameClass =
   "flex items-end gap-[2px] rounded-[28px] border border-input bg-surface p-[4px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50"
 
 const promptClass =
-  "max-h-[152px] min-h-[32px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-[6px] py-[4px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[80px]"
+  "max-h-[152px] min-h-[32px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-[6px] py-[4px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[56px]"

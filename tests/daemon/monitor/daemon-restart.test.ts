@@ -466,3 +466,26 @@ it("counts the agent's replies after the read mark, once each, and keeps the mar
   expect(unread(second.monitor, id)).toBeUndefined();
   expect(second.monitor.markRead(id, now)).toBe(false);
 });
+
+it('remembers who wrote the newest message, so the list can tell a reply from a wait, across restarts', () => {
+  const f = fixture(),
+    first = f.open();
+
+  first.monitor.ingestHook({ hook_event_name: 'SessionStart', session_id: 'author-source' }, 'native');
+  const id = first.monitor.findClaude('native', 'author-source')!.id;
+  const now = Date.now() + 1000;
+  const role = (monitor: Monitor) => monitor.snapshot().sessions.find((s) => s.id === id)?.lastMessageRole;
+
+  first.monitor.publish(id, EventType.Message, reply('a1', now));
+  expect(role(first.monitor)).toBe(MessageRole.Assistant);
+
+  first.monitor.publish(id, EventType.Message, { ...reply('u1', now + 1), role: MessageRole.User });
+  expect(role(first.monitor)).toBe(MessageRole.User);
+
+  // An older message arriving late does not change who spoke last.
+  first.monitor.publish(id, EventType.Message, reply('late', now - 5));
+  expect(role(first.monitor)).toBe(MessageRole.User);
+  first.store.close();
+
+  expect(role(f.open().monitor)).toBe(MessageRole.User);
+});

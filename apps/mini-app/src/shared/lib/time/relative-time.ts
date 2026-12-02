@@ -1,5 +1,15 @@
 import type { Language } from "@protocol"
-import { RelativeUnit, SIDEBAR_DATE_AFTER_DAYS } from "../config/values"
+
+const RelativeUnit = {
+  Minute: "minute",
+  Hour: "hour",
+  Day: "day",
+} as const
+
+type RelativeUnit = (typeof RelativeUnit)[keyof typeof RelativeUnit]
+
+/** Days after which the relative time switches to a calendar date. */
+const DATE_AFTER_DAYS = 7
 
 const MINUTE_MS = 60_000
 const HOUR_MINUTES = 60
@@ -43,7 +53,7 @@ export function relativeTime(time: number, now: number, language: Language): str
 
   const days = Math.floor(hours / DAY_HOURS)
 
-  if (days < SIDEBAR_DATE_AFTER_DAYS) return unit(language, days, RelativeUnit.Day)
+  if (days < DATE_AFTER_DAYS) return unit(language, days, RelativeUnit.Day)
 
   return shortDate(language, time)
 }

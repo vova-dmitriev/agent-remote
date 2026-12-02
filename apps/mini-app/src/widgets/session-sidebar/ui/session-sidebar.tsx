@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/lib/utils"
 import { SESSION_SIDEBAR_IDS } from "../config/test-ids"
 import { useSessionSidebar } from "../model/use-session-sidebar"
-import { useSidebarClock } from "../model/use-sidebar-clock"
+import { useClock } from "@/shared/lib/time"
 import { SidebarSearch } from "./sidebar-search"
 import { SidebarProviderChips } from "./sidebar-provider-chips"
 import { SidebarRail } from "./sidebar-rail"
@@ -34,7 +34,7 @@ export function SessionSidebar({
   onResetWidth,
 }: SessionSidebarProps) {
   const { t } = useTranslation()
-  const now = useSidebarClock(fixedNow)
+  const now = useClock(fixedNow)
 
   const model = useSessionSidebar({
     sessions,

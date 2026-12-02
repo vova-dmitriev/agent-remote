@@ -23,19 +23,5 @@ export const SidebarWidth = {
 /** Per-viewer sidebar width; the value is a decimal pixel count. */
 export const SIDEBAR_WIDTH_STORAGE_KEY = "agent-remote:sidebar-width"
 
-export const RelativeUnit = {
-  Minute: "minute",
-  Hour: "hour",
-  Day: "day",
-} as const
-
-export type RelativeUnit = (typeof RelativeUnit)[keyof typeof RelativeUnit]
-
-/** Days after which the relative time switches to a calendar date. */
-export const SIDEBAR_DATE_AFTER_DAYS = 7
-
 /** Per-viewer collapse state; the value is the string form of a boolean. */
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = "agent-remote:sidebar-collapsed"
-
-/** Relative times ("4m") refresh on this tick; grouping and labels change at most once a minute. */
-export const SIDEBAR_CLOCK_TICK_MS = 60_000

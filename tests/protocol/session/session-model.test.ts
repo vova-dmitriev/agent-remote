@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sessionSchema } from '@protocol';
+import { MessageRole, sessionSchema } from '@protocol';
 import { sessionSnapshot } from '../../e2e/support/fixtures/session-fixtures.js';
 
 describe('session model contract', () => {
@@ -12,5 +12,19 @@ describe('session model contract', () => {
     for (const model of ['', '  ', 'x'.repeat(257), 'unsafe\nmodel']) {
       expect(sessionSchema.safeParse({ ...session, model }).success).toBe(false);
     }
+  });
+
+  it('carries who wrote the newest message, from the message roles only', () => {
+    const session = sessionSnapshot('device').sessions[0]!;
+
+    expect(sessionSchema.parse({ ...session, lastMessageRole: MessageRole.Assistant }).lastMessageRole).toBe(
+      'assistant',
+    );
+
+    expect(sessionSchema.parse({ ...session, lastMessageRole: MessageRole.User }).lastMessageRole).toBe(
+      'user',
+    );
+
+    expect(sessionSchema.safeParse({ ...session, lastMessageRole: 'robot' }).success).toBe(false);
   });
 });
