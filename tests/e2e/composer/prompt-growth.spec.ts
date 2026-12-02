@@ -34,3 +34,23 @@ test('the prompt grows with its lines up to six, then scrolls', async ({ page })
   await prompt.fill('Short');
   expect(await height()).toBeLessThanOrEqual(one + 1);
 });
+
+test('the prompt keeps one compact height when the keyboard opens and the owner types', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await identity(page, '801', 'en');
+  await page.goto('/');
+  await byTestId(page, SESSION_CARD_IDS.root, { 'session-id': 'terminal-session' }).click();
+
+  const frame = page.getByTestId(COMMAND_IDS.promptFrame);
+  const prompt = page.getByTestId(COMMAND_IDS.prompt);
+  const height = async () => Math.round((await frame.boundingBox())!.height);
+
+  await expect(prompt).toBeVisible();
+  expect(await height()).toBe(42);
+
+  // The on-screen keyboard leaves less than 560px of height.
+  await prompt.focus();
+  await page.setViewportSize({ width: 390, height: 450 });
+  await page.keyboard.type('/');
+  expect(await height()).toBe(42);
+});

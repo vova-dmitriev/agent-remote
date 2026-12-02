@@ -28,10 +28,7 @@ export function VoiceButton({ onText, disabled }: VoiceButtonProps) {
   return (
     <>
       {recording ? (
-        <span
-          className="font-mono text-[13px] leading-[40px] text-error-foreground tabular-nums short:leading-[32px]"
-          data-testid={COMMAND_IDS.voiceTimer}
-        >
+        <span className="font-mono text-[13px] leading-[32px] text-error-foreground tabular-nums" data-testid={COMMAND_IDS.voiceTimer}>
           {clock(voice.seconds)}
         </span>
       ) : null}

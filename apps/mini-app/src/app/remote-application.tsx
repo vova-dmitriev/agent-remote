@@ -25,6 +25,8 @@ export function RemoteApplication() {
   const back = () => {
     view.closeAccounts()
     subagent.clear()
+    // A session's error belongs to that session; the list must not keep showing it.
+    model.setError("")
     selection.back(state.deviceId)
   }
 

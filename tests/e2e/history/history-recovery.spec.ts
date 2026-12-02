@@ -142,6 +142,9 @@ test('history failure preserves selection and recovers by selecting the session 
   await expect(page.getByTestId(SESSION_PAGE_IDS.root)).toBeVisible();
   unavailable = false;
   await page.getByTestId(SESSION_PAGE_IDS.back).click();
+  // The session's error belongs to the session: the list does not carry it.
+  await expect(page.getByTestId(SESSION_CARD_IDS.root).first()).toBeVisible();
+  await expect(page.getByTestId(COMMAND_IDS.notice)).toHaveCount(0);
   await byTestId(page, SESSION_CARD_IDS.root, { 'session-id': 'terminal-session' }).click();
   await expect(page.getByTestId(SESSION_FEED_IDS.text)).toHaveText('History restored after retry');
 });

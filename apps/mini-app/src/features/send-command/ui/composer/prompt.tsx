@@ -85,10 +85,10 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
   )
 }
 
-// Every control in the row is 40px and the one-line prompt is 40px too, so they share a centre; a growing prompt
-// keeps the controls at the bottom.
+// Every control in the row is 32px and the one-line prompt is 32px too, so they share a centre; a growing prompt
+// keeps the controls at the bottom. One size on every screen: an opening keyboard must not resize the row.
 const promptFrameClass =
-  "flex items-end gap-[2px] rounded-[28px] border border-input bg-surface p-[6px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50 short:p-[4px]"
+  "flex items-end gap-[2px] rounded-[28px] border border-input bg-surface p-[4px] shadow-xs transition-[color,box-shadow] focus-within:ring-[3px] focus-within:ring-ring/50"
 
 const promptClass =
-  "max-h-[160px] min-h-[40px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-[6px] py-[8px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[72px] short:min-h-[32px] short:py-[6px] short:leading-[20px]"
+  "max-h-[152px] min-h-[32px] flex-1 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-[6px] py-[4px] text-[16px] leading-[24px] shadow-none focus-visible:ring-0 disabled:overflow-hidden short:max-h-[80px]"
