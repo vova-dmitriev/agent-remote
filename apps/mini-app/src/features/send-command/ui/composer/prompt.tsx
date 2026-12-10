@@ -65,7 +65,9 @@ export function ComposerPrompt({ controller, session, state, prompt, slash, t, v
             slash.dismiss()
           }}
           placeholder={t(state.promptDisabled ? "composerUnavailable" : "composerPlaceholder")}
-          disabled={state.promptDisabled}
+          // A disabled field loses focus and closes the phone keyboard; while the owner types through a brief outage it
+          // stays editable and only Send waits.
+          disabled={state.promptDisabled && !focused}
           onKeyDown={(event) => {
             if (slash.onKeyDown(event)) return
             if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return

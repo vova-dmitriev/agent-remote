@@ -48,11 +48,14 @@ test('device loss disables commands and removes stale permissions while restorat
   await page.getByTestId(COMMAND_IDS.prompt).fill('Continue after restoring the Mac');
   await expect(page.getByTestId(PERMISSION_IDS.root)).toHaveCount(1);
   await dropDevice();
-  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeDisabled();
   await expect(page.getByTestId(COMMAND_IDS.send)).toBeDisabled();
+  // The focused draft stays editable, so a phone keyboard stays open; it locks once the owner leaves it.
+  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeFocused();
+  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeEnabled();
   await page.getByTestId(COMMAND_IDS.actionsTrigger).click();
   await expect(page.getByTestId(COMMAND_IDS.interrupt)).toBeDisabled();
   await page.getByTestId(COMMAND_IDS.actionsTrigger).press('Escape');
+  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeDisabled();
   await expect(page.getByTestId(PERMISSION_IDS.root)).toHaveCount(0);
   await expect(page.getByTestId(SESSION_FEED_IDS.text)).toHaveText(history[0]!.text);
 
@@ -92,9 +95,11 @@ test('app WebSocket reconnect disables commands and retains selection, draft and
     'offline',
   );
 
-  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeDisabled();
   await expect(page.getByTestId(COMMAND_IDS.send)).toBeDisabled();
   await expect(page.getByTestId(PERMISSION_IDS.allow)).toBeDisabled();
+  // Typing goes on through the outage: the focused prompt is not disabled, so the keyboard does not close.
+  await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeFocused();
+  await page.getByTestId(COMMAND_IDS.prompt).pressSequentially(' still typing');
   socket.reconnect();
 
   await expect(page.getByTestId(SESSION_AVAILABILITY_IDS.trigger)).toHaveAttribute(
@@ -103,7 +108,7 @@ test('app WebSocket reconnect disables commands and retains selection, draft and
   );
 
   await expect(page.getByTestId(COMMAND_IDS.prompt)).toBeEnabled();
-  await expect(page.getByTestId(COMMAND_IDS.prompt)).toHaveValue('Draft across app reconnect');
+  await expect(page.getByTestId(COMMAND_IDS.prompt)).toHaveValue('Draft across app reconnect still typing');
   await expect(page.getByTestId(SESSION_FEED_IDS.text)).toHaveText(history[0]!.text);
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('Synthetic sprint fixes');
 });
