@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportSnapshot, git } from '../security/snapshot.mjs';
@@ -21,6 +21,14 @@ try {
       mkdirSync(dirname(target), { recursive: true });
       symlinkSync(source, target, 'dir');
     }
+  }
+
+  // The pinned desktop Node runtime: without it every desktop test downloads 50 MB and times out on a slow link. A
+  // copy, not a link: the runtime check rejects a symlinked directory and still verifies the archive's SHA-256.
+  const toolchains = join(root, 'output', 'toolchains');
+
+  if (existsSync(toolchains)) {
+    cpSync(toolchains, join(temporary, 'output', 'toolchains'), { recursive: true });
   }
 
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
