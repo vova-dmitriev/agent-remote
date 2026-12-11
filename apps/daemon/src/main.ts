@@ -34,7 +34,7 @@ import { createAttachments } from './runtime/wiring/attachments.js';
 import { startLocalSurface } from './runtime/wiring/local-surface.js';
 import { startHookWiring } from './runtime/wiring/hook-wiring.js';
 import { localSecret, socketPath, stateDirectory, multiUserMode, projectsRoot } from './config.js';
-import { logWarning } from './diagnostics/log.js';
+import { logDebug, logWarning } from './diagnostics/log.js';
 import { saveRelayStatus } from './diagnostics/relay-status.js';
 import { runtimeConfiguration } from './local/bootstrap/configuration.js';
 import { openLocalServices } from './runtime/services/local-services.js';
@@ -43,6 +43,7 @@ import { startAnalytics } from './analytics/live.js';
 import { RulesService } from './rules/service.js';
 import { RulesStore } from './rules/store.js';
 import { startJira } from './jira/start.js';
+import { sendFirstPrompt } from './sessions/projects/first-prompt.js';
 
 /** How often a shared machine's projects root is listed again. */
 const PROJECTS_REFRESH_MS = 60_000;
@@ -156,6 +157,13 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
         profiles: localServices.profiles,
         directory: stateDirectory(),
       }),
+    rename: (sessionId, title) => names.rename(sessionId, title),
+    prompt: (sessionId, text) =>
+      void sendFirstPrompt(
+        { session: (id) => monitor.session(id), dispatch: (command) => dispatcher.dispatch(command) },
+        sessionId,
+        text,
+      ).catch((error: unknown) => logDebug('sessions/first-prompt', error)),
   });
 
   const removal = new SessionRemover({
