@@ -94,6 +94,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
   private rateLimits: RateLimit[] = [];
   private providerModels = new Map<AgentProvider, AgentModel[]>();
   private projects: string[] = [];
+  private jira: boolean | undefined;
   /** Sessions the owner pinned; kept in the store so a pin outlives restarts. */
   private pins: Set<string>;
   /** When the owner hid each session; a hidden session stays out of the lists until a newer message. */
@@ -790,6 +791,15 @@ export class Monitor extends EventEmitter implements MonitorPort {
     this.emit(RuntimeEvent.Snapshot);
   }
   /** The agents' plan limits, for the session header. */
+  /** Whether this Mac reads the owner's Jira board; unset on a Mac that was never configured for one. */
+  setJira(configured: boolean) {
+    if (this.jira === configured) {
+      return;
+    }
+
+    this.jira = configured;
+    this.emit(RuntimeEvent.Snapshot);
+  }
   /** The projects an owner can start a session in without one there yet (a shared machine's projects root). */
   setProjects(paths: string[]) {
     if (JSON.stringify(this.projects) === JSON.stringify(paths)) {
@@ -1170,6 +1180,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
           ? { models: [...this.providerModels].map(([provider, models]) => ({ provider, models })) }
           : {}),
         ...(this.projects.length ? { projects: this.projects } : {}),
+        ...(this.jira === undefined ? {} : { jira: this.jira }),
       }),
     );
   }

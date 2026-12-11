@@ -42,6 +42,7 @@ import { NoRelay } from './local/bootstrap/no-relay.js';
 import { startAnalytics } from './analytics/live.js';
 import { RulesService } from './rules/service.js';
 import { RulesStore } from './rules/store.js';
+import { startJira } from './jira/start.js';
 
 /** How often a shared machine's projects root is listed again. */
 const PROJECTS_REFRESH_MS = 60_000;
@@ -173,6 +174,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
   });
 
   const rules = new RulesService({ store: new RulesStore(), monitor });
+  const jira = await startJira(monitor);
 
   const analytics = startAnalytics(monitor, {
     path: join(stateDirectory(), 'analytics.sqlite'),
@@ -248,6 +250,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
     projects,
     analytics,
     rules,
+    jira,
   });
 
   sourcePoller.start();

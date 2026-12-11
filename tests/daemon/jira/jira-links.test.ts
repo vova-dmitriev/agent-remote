@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AgentProvider, SessionStatus, TargetKind, type Session } from '@protocol';
-import { linkSessions, ticketKeyOf } from '@daemon/jira/links.js';
+import { allSessions, linkSessions, ticketKeyOf } from '@daemon/jira/links.js';
 
 const session = (id: string, title: string | undefined, extra: Partial<Session> = {}) =>
   ({
@@ -62,5 +62,20 @@ describe('linkSessions', () => {
         lastMessageAt: 1,
       },
     ]);
+  });
+});
+
+describe('allSessions', () => {
+  it('walks every page of the device’s sessions, up to the cap', () => {
+    const pages: Record<string, { sessions: Session[]; nextCursor: string | null }> = {
+      first: { sessions: [session('a', 'DEMO-1: a')], nextCursor: 'second' },
+      second: { sessions: [session('b', 'DEMO-2: b')], nextCursor: null },
+    };
+
+    expect(allSessions((cursor) => pages[cursor ?? 'first']!).map((entry) => entry.id)).toEqual(['a', 'b']);
+
+    expect(allSessions(() => ({ sessions: [session('x', undefined)], nextCursor: 'again' }), 3)).toHaveLength(
+      3,
+    );
   });
 });

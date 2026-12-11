@@ -42,3 +42,22 @@ export function linkSessions(sessions: readonly Session[]): Map<string, JiraLink
 
   return links;
 }
+
+/** Every session the device knows, page after page; the cap keeps one board read bounded. */
+export function allSessions(
+  page: (cursor?: string) => { sessions: Session[]; nextCursor: string | null },
+  cap = 2000,
+): Session[] {
+  const sessions: Session[] = [];
+  let cursor: string | undefined;
+
+  // ponytail: a linear walk of the stored sessions on every board read; index titles if this grows slow.
+  do {
+    const next = page(cursor);
+
+    sessions.push(...next.sessions);
+    cursor = next.nextCursor ?? undefined;
+  } while (cursor && sessions.length < cap);
+
+  return sessions.slice(0, cap);
+}

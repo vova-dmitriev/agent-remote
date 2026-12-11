@@ -1,4 +1,11 @@
-import { AnalyticsPeriod, FrameType, RuleAction, SessionRemoval, SocketCloseCode } from '@protocol';
+import {
+  AnalyticsPeriod,
+  FrameType,
+  JiraRequestKind,
+  RuleAction,
+  SessionRemoval,
+  SocketCloseCode,
+} from '@protocol';
 import { once } from 'node:events';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WebSocketServer } from 'ws';
@@ -71,6 +78,7 @@ it('hands every request the relay sends to the router, not only commands and his
     { type: FrameType.FileRequest, requestId, sessionId: 's', path: '/synthetic/file.md' },
     { type: FrameType.AnalyticsRequest, requestId, period: AnalyticsPeriod.Today },
     { type: FrameType.RulesRequest, requestId, request: { action: RuleAction.View, sessionId: null } },
+    { type: FrameType.JiraRequest, requestId, request: { kind: JiraRequestKind.Board } },
   ];
 
   const server = new WebSocketServer({ port: 0, host: '127.0.0.1' });
