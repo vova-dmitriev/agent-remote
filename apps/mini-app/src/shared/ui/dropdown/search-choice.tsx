@@ -4,6 +4,7 @@ import { Check, ChevronDown } from "lucide-react"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "../button"
 import { Input } from "../input"
+import { usePortalContainer } from "../modal"
 import { choiceTriggerClass, menuItemClass } from "./menu/menu-item-class"
 import type { SearchChoiceProps } from "./choice-dropdown.types"
 
@@ -25,6 +26,7 @@ export function SearchChoice<Value extends string>({
   searchLabel,
 }: SearchChoiceProps<Value>) {
   const [open, setOpen] = useState(false)
+  const container = usePortalContainer()
   const [query, setQuery] = useState("")
   const needle = query.trim().toLowerCase()
   const shown = needle ? options.filter((option) => option.label.toLowerCase().includes(needle)) : options
@@ -53,7 +55,7 @@ export function SearchChoice<Value extends string>({
             <ChevronDown aria-hidden="true" size={12} />
           </Button>
         </Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={container}>
           <Popover.Content
             align="end"
             sideOffset={8}

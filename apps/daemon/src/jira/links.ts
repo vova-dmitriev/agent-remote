@@ -1,11 +1,14 @@
 import { basename } from 'node:path';
 import { AgentProvider, JIRA_LIMITS, type JiraLinkedSession, type Session } from '@protocol';
 
-const TITLE_KEY = /^([A-Z][A-Z0-9]+-\d+):/u;
+// ponytail: also catches look-alikes such as UTF-8; harmless, only keys on the board are looked up.
+const TITLE_KEY = /(?<![\p{L}\p{N}])(\p{L}[\p{L}\p{N}]+-\d+)(?![\p{L}\p{N}])/gu;
 
-/** The ticket a chat belongs to: its title starts with the key and a colon (`ETC-1540: …`). */
-export function ticketKeyOf(title: string | undefined): string | undefined {
-  return title ? TITLE_KEY.exec(title)?.[1] : undefined;
+/** The tickets a chat names: every key in its title, in any case (`ETC-1540 plan`, `Review ETC-1407`). */
+export function ticketKeysOf(title: string | undefined): string[] {
+  const keys = [...(title ?? '').matchAll(TITLE_KEY)].map(([, key]) => (key ?? '').toUpperCase());
+
+  return [...new Set(keys)];
 }
 
 /** Each ticket key's chats, newest first. */
@@ -13,26 +16,22 @@ export function linkSessions(sessions: readonly Session[]): Map<string, JiraLink
   const links = new Map<string, JiraLinkedSession[]>();
 
   for (const session of sessions) {
-    const key = ticketKeyOf(session.title);
+    for (const key of ticketKeysOf(session.title)) {
+      const linked = links.get(key) ?? [];
 
-    if (!key || !session.title) {
-      continue;
+      linked.push({
+        sessionId: session.id,
+        title: (session.title ?? key).slice(0, 512),
+        status: session.status,
+        provider: session.target.kind.startsWith(AgentProvider.Codex)
+          ? AgentProvider.Codex
+          : AgentProvider.Claude,
+        project: session.cwd ? basename(session.cwd) || null : null,
+        lastMessageAt: session.lastMessageAt ?? null,
+      });
+
+      links.set(key, linked);
     }
-
-    const linked = links.get(key) ?? [];
-
-    linked.push({
-      sessionId: session.id,
-      title: session.title.slice(0, 512),
-      status: session.status,
-      provider: session.target.kind.startsWith(AgentProvider.Codex)
-        ? AgentProvider.Codex
-        : AgentProvider.Claude,
-      project: session.cwd ? basename(session.cwd) || null : null,
-      lastMessageAt: session.lastMessageAt ?? null,
-    });
-
-    links.set(key, linked);
   }
 
   for (const linked of links.values()) {

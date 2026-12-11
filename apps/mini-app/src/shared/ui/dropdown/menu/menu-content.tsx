@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react"
 import * as Menu from "@radix-ui/react-dropdown-menu"
+import { usePortalContainer } from "@/shared/ui/modal"
 import type { TestAttributes } from "@/shared/ui/types"
 
 export function MenuContent(props: ComponentProps<typeof Menu.Content> & TestAttributes) {
   return (
-    <Menu.Portal>
+    <Menu.Portal container={usePortalContainer()}>
       <Menu.Content
         align="end"
         sideOffset={8}

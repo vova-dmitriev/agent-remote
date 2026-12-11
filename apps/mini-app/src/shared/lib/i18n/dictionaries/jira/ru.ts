@@ -9,6 +9,8 @@ export const jiraRU = {
   ticketScopeOpen: "Все открытые · {{count}}",
   ticketTime: "Списано / оценка",
   ticketChats: "Чатов: {{count}}",
+  ticketContinue: "Продолжить",
+  ticketNewChat: "Новый чат",
   ticketNoChat: "Нет чата",
   ticketUnassigned: "Без исполнителя",
   ticketOpenInJira: "Открыть в Jira",

@@ -9,6 +9,8 @@ export const jiraEN = {
   ticketScopeOpen: "All open · {{count}}",
   ticketTime: "Logged / estimate",
   ticketChats: "Chats: {{count}}",
+  ticketContinue: "Continue",
+  ticketNewChat: "New chat",
   ticketNoChat: "No chat",
   ticketUnassigned: "Unassigned",
   ticketOpenInJira: "Open in Jira",

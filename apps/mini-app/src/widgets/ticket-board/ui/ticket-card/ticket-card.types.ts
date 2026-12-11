@@ -21,6 +21,8 @@ export interface TicketCardProps {
 export interface TicketChatsProps {
   sessions: JiraLinkedSession[]
   onOpen: (sessionId: string) => void
+  /** The new-chat form; with chats it waits behind a button. */
+  startWork?: ReactNode
 }
 
 export interface TicketCommentsProps {

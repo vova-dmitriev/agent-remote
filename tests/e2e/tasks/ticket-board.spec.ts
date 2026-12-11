@@ -110,8 +110,16 @@ test('lists my tickets, opens a ticket’s chat, and starts work on a ticket wit
   await expect(byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-3' })).toHaveCount(0);
 
   await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' }).click();
-  // A ticket with a chat still offers another one.
+  // A ticket with a chat continues it; a new chat waits behind its own button.
+  await expect(page.getByTestId(SESSION_CREATE_IDS.ticket.submit)).toHaveCount(0);
+  await page.getByTestId(TICKET_CARD_IDS.newChat).click();
   await expect(page.getByTestId(SESSION_CREATE_IDS.ticket.submit)).toBeVisible();
+  await page.getByTestId(TICKET_CARD_IDS.continue).click();
+  await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('DEMO-2: Fix sync');
+
+  await page.getByTestId(SESSION_PAGE_IDS.back).click();
+  await byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks }).click();
+  await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' }).click();
   await byTestId(page, TICKET_CARD_IDS.chat, { 'session-id': 'terminal-session' }).click();
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('DEMO-2: Fix sync');
 
@@ -120,11 +128,16 @@ test('lists my tickets, opens a ticket’s chat, and starts work on a ticket wit
   await byTestId(page, SEGMENTED_IDS.option, { value: TicketScope.Open }).click();
   await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-3' }).click();
   await expect(page.getByTestId(TICKET_CARD_IDS.noChat)).toBeVisible();
+  // The pickers open over the card's modal dialog.
+  await page.getByTestId(SESSION_CREATE_IDS.ticket.provider.trigger).click();
+  await page.getByTestId(SESSION_CREATE_IDS.codex).click();
+  await page.getByTestId(SESSION_CREATE_IDS.ticket.project.trigger).click();
+  await page.getByTestId(SESSION_CREATE_IDS.projectOption).first().click();
   await page.getByTestId(SESSION_CREATE_IDS.ticket.submit).click();
 
   await expect
     .poll(() => created)
-    .toEqual([{ provider: AgentProvider.Claude, cwd: '/synthetic/project', title: 'DEMO-3: Synthetic ticket DEMO-3', prompt: 'DEMO-3' }]);
+    .toEqual([{ provider: AgentProvider.Codex, cwd: '/synthetic/project', title: 'DEMO-3: Synthetic ticket DEMO-3', prompt: 'DEMO-3' }]);
 });
 
 test('says Jira is not configured on the Mac when its credentials do not read', async ({ page }) => {

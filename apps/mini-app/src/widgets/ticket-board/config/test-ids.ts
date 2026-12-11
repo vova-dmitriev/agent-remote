@@ -20,6 +20,8 @@ export const TICKET_CARD_IDS = {
   failed: "ticket-card-failed",
   chat: "ticket-card-chat",
   noChat: "ticket-card-no-chat",
+  continue: "ticket-card-continue",
+  newChat: "ticket-card-new-chat",
   file: "ticket-card-file",
   fileError: "ticket-card-file-error",
   comment: "ticket-card-comment",

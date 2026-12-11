@@ -26,4 +26,5 @@ needs no restart.
 
 - Done tickets (the board's last column), subtasks and statuses outside the board's columns are not shown.
 - Attachments up to 360 KB open in the app; larger ones open in Jira.
-- A chat belongs to a ticket only by its title; a chat renamed away from `KEY: …` leaves the ticket.
+- A chat belongs to every ticket whose key its title names, anywhere and in any case (`ETC-1540 план`, `Ревью ETC-1407`); a chat renamed without the key leaves the ticket.
+- A ticket with chats offers Continue (its newest chat) and New chat; one without chats shows the new-chat form.

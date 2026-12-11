@@ -46,8 +46,7 @@ export function TicketCard(props: TicketCardProps) {
           </a>
         </div>
         <h3 className={headingClass}>{t("ticketChatsTitle")}</h3>
-        <TicketChats sessions={shown.sessions} onOpen={onOpenSession} />
-        {startWork ? <div className="pt-[8px]">{startWork}</div> : null}
+        <TicketChats sessions={shown.sessions} onOpen={onOpenSession} startWork={startWork} />
         {error ? (
           <p className="pt-[12px] text-[13px]" data-testid={TICKET_CARD_IDS.failed}>
             {feedbackText(error, t)}
