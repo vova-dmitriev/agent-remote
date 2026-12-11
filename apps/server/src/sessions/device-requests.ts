@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import {
   type AnalyticsQuery,
   type AnalyticsReport,
+  type JiraReply,
+  type JiraRequest,
   type RulesReply,
   type RulesRequest,
   type DeviceFrame,
@@ -24,6 +26,7 @@ export type DeviceResult = Extract<
       | typeof FrameType.FileResult
       | typeof FrameType.AnalyticsResult
       | typeof FrameType.RulesResult
+      | typeof FrameType.JiraResult
       | typeof FrameType.SkillsResult
       | typeof FrameType.SessionModelResult
       | typeof FrameType.SessionPermissionModeResult
@@ -67,6 +70,14 @@ export class DeviceRequests {
       type: FrameType.AnalyticsRequest,
       requestId,
       ...query,
+    }));
+  }
+
+  jira(connection: DeviceConnection, request: JiraRequest) {
+    return this.request<JiraReply>(connection, FrameType.JiraResult, (requestId) => ({
+      type: FrameType.JiraRequest,
+      requestId,
+      request,
     }));
   }
 
@@ -174,6 +185,8 @@ export class DeviceRequests {
       pending.resolve(reply.choice);
     } else if ('skills' in reply) {
       pending.resolve(reply.skills);
+    } else if ('jira' in reply) {
+      pending.resolve(reply.jira);
     } else if ('sessionId' in reply) {
       pending.resolve(reply.sessionId);
     } else {

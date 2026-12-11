@@ -187,6 +187,7 @@ export class DeviceSocket {
             frame.type === FrameType.FileResult ||
             frame.type === FrameType.AnalyticsResult ||
             frame.type === FrameType.RulesResult ||
+            frame.type === FrameType.JiraResult ||
             frame.type === FrameType.SkillsResult ||
             frame.type === FrameType.SessionModelResult ||
             frame.type === FrameType.SessionPermissionModeResult ||

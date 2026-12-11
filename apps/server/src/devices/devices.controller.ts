@@ -14,6 +14,7 @@ import {
   analyticsQuerySchema,
   HttpStatus,
   projectSessionSchema,
+  jiraRequestSchema,
   rulesRequestSchema,
   DeviceStatus,
   ErrorCode,
@@ -111,6 +112,15 @@ export class DevicesController {
     }
 
     return connection;
+  }
+
+  /** Reads the owner's Jira board, a ticket or an attachment through the device; the Jira credentials stay there. */
+  @Post(':id/jira')
+  @HttpCode(HttpStatus.Ok)
+  async jira(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() body: unknown) {
+    const request = jiraRequestSchema.parse(body);
+
+    return this.requests.jira(await this.liveDevice(p, id, RelayProtocolFeature.Jira), request);
   }
 
   /** Lists or changes the owner's rules for the agents on the device; the device keeps them. */
