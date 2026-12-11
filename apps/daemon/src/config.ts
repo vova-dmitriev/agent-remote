@@ -22,6 +22,21 @@ export const MULTI_USER_VARIABLE = 'REMOTE_MULTI_USER';
 export const multiUserMode = () => process.env[MULTI_USER_VARIABLE] === '1';
 /** On a shared machine, the directory whose subdirectories are the projects users can start sessions in. */
 export const projectsRoot = () => process.env.REMOTE_PROJECTS_ROOT || undefined;
+
+/**
+ * The owner's Jira board, read by this Mac: Jira's URL, the credentials file (ai-automation's `auth_vvt.json`) and the
+ * board id. Unset, the device offers no Jira board.
+ */
+export function jiraSettings(env: Record<string, string | undefined> = process.env) {
+  const url = env.REMOTE_JIRA_URL?.trim();
+  const authFile = env.REMOTE_JIRA_AUTH_FILE?.trim();
+  const board = Number(env.REMOTE_JIRA_BOARD);
+
+  return url && authFile && Number.isSafeInteger(board) && board > 0
+    ? { url: url.replace(/\/+$/u, ''), authFile, board }
+    : undefined;
+}
+
 export const configSchema = z.strictObject({
   relayUrl: z.url(),
   deviceId: z.string().min(1),
