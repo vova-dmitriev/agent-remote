@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ConnectionStatus } from "@protocol"
+import { ConnectionStatus, ErrorCode, ProviderFilterValue } from "@protocol"
 import { SessionsPage } from "@/pages/sessions"
 import { SessionCreation, StartTicketWork } from "@/features/create-session"
 import { PairDevice } from "@/features/pair-device"
@@ -12,6 +12,7 @@ import { sessionCreationProps, startTicketWork } from "./model/session-creation-
 import { useHost } from "@/shared/lib/host"
 import { useSessionPageLoader } from "./model/session-pages/use-session-page-loader"
 import { HomeTab } from "./config/values"
+import { findSession } from "./model/find-session"
 import { HOME_IDS } from "./config/test-ids"
 
 export function HomeView({ model }: HomeViewProps) {
@@ -25,13 +26,18 @@ export function HomeView({ model }: HomeViewProps) {
   // The tab shows only where the host reaches a relay and the Mac has Jira settings at all.
   const tasks = jira !== undefined && Boolean(runtime.client?.jira)
 
-  const openSession = (sessionId: string) => {
-    const session = model.state.snapshot?.sessions.find((entry) => entry.id === sessionId)
-
+  const openSession = async (sessionId: string) => {
     model.setResult("")
-    // ponytail: a chat older than the snapshot's newest opens once it appears there, like a freshly started one.
+
+    // A ticket's chat may be older than the snapshot's newest sessions: the device's pages have it.
+    const session = await findSession(
+      sessionId,
+      model.state.snapshot?.sessions ?? [],
+      pageLoader.loadPage && ((cursor) => pageLoader.loadPage!(ProviderFilterValue.All, cursor)),
+    ).catch(() => undefined) // ignore: an unreadable page leaves the chat not found, said below
+
     if (session) void model.selection.select(session)
-    else model.commands.openCreatedSession(sessionId)
+    else model.setResult(ErrorCode.SESSION_UNAVAILABLE)
   }
 
   return (
@@ -52,7 +58,7 @@ export function HomeView({ model }: HomeViewProps) {
         <TicketBoard
           deviceId={model.state.deviceId ?? undefined}
           configured={jira === true}
-          onOpenSession={openSession}
+          onOpenSession={(sessionId) => void openSession(sessionId)}
           startWork={(issue) => (
             <StartTicketWork
               ticketKey={issue.key}

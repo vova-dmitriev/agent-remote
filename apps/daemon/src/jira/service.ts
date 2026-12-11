@@ -4,6 +4,7 @@ import {
   JIRA_ATTACHMENT_INLINE_BYTES,
   JIRA_LIMITS,
   JiraRequestKind,
+  jiraReplySchema,
   type JiraBoard,
   type JiraReply,
   type JiraRequest,
@@ -24,6 +25,36 @@ type Client = Pick<JiraClient, 'get' | 'bytes' | 'myself'>;
 
 const PAGE = 100;
 
+/** What a reply may take of the relay's 512 KB device frame, leaving room for the frame around it. */
+export const JIRA_REPLY_BUDGET_BYTES = 480 * 1024;
+
+const size = (reply: JiraReply) => Buffer.byteLength(JSON.stringify(reply));
+
+/**
+ * The reply the relay will accept: an oversized frame would close this Mac's relay connection, so a ticket loses its
+ * oldest comments until it fits, and a reply that still does not fit, or fails the wire schema, is refused instead.
+ */
+function fitted(reply: JiraReply): JiraReply {
+  // ponytail: re-serialises after each dropped comment; a few hundred comments at most.
+  while (
+    reply.kind === JiraRequestKind.Issue &&
+    reply.issue.comments.length &&
+    size(reply) > JIRA_REPLY_BUDGET_BYTES
+  ) {
+    reply = { ...reply, issue: { ...reply.issue, comments: reply.issue.comments.slice(0, -1) } };
+  }
+
+  if (size(reply) > JIRA_REPLY_BUDGET_BYTES) {
+    throw new CodedError(ErrorCode.LOCAL_PAYLOAD_TOO_LARGE);
+  }
+
+  if (!jiraReplySchema.safeParse(reply).success) {
+    throw new CodedError(ErrorCode.INVALID_FRAME);
+  }
+
+  return reply;
+}
+
 /** The owner's sprint board, a ticket and its attachments, with the chats whose titles name each ticket. */
 export class JiraService {
   constructor(
@@ -34,6 +65,10 @@ export class JiraService {
   ) {}
 
   async handle(request: JiraRequest): Promise<JiraReply> {
+    return fitted(await this.answer(request));
+  }
+
+  private async answer(request: JiraRequest): Promise<JiraReply> {
     if (request.kind === JiraRequestKind.Board) {
       return { kind: request.kind, board: await this.readBoard() };
     }

@@ -5,9 +5,10 @@ import {
   errorCode,
   JIRA_ATTACHMENT_INLINE_BYTES,
   JiraRequestKind,
+  jiraReplySchema,
   type Session,
 } from '@protocol';
-import { JiraService } from '@daemon/jira/service.js';
+import { JIRA_REPLY_BUDGET_BYTES, JiraService } from '@daemon/jira/service.js';
 
 const status = (id: string, name: string) => ({ id, name });
 
@@ -159,6 +160,31 @@ describe('JiraService', () => {
     expect(reply.issue.comments.map((comment) => comment.author)).toEqual(['Second', 'First']);
     expect(reply.issue.comments[0]!.created).toBe(Date.parse('2026-12-02T10:00:00.000Z'));
     expect(reply.issue.sessions).toHaveLength(1);
+  });
+
+  it('drops the oldest comments until the ticket fits one relay frame, and sends only what the relay accepts', async () => {
+    const body = 'Ж'.repeat(20_000);
+
+    routes['/rest/api/2/issue/DEMO-9'] = issue('DEMO-9', '3', {
+      comment: {
+        comments: Array.from({ length: 200 }, (_, index) => ({
+          author: { displayName: `Author ${index}` },
+          created: new Date(Date.UTC(2026, 0, 1) + index * 60_000).toISOString(),
+          body,
+        })),
+      },
+    });
+
+    const reply = await service().handle({ kind: JiraRequestKind.Issue, key: 'DEMO-9' });
+
+    if (reply.kind !== JiraRequestKind.Issue) {
+      throw new Error('issue expected');
+    }
+
+    expect(jiraReplySchema.safeParse(reply).success).toBe(true);
+    expect(Buffer.byteLength(JSON.stringify(reply))).toBeLessThanOrEqual(JIRA_REPLY_BUDGET_BYTES);
+    expect(reply.issue.comments.length).toBeGreaterThan(0);
+    expect(reply.issue.comments[0]!.author).toBe('Author 199');
   });
 
   it('sends a small attachment inline and refuses a large one', async () => {

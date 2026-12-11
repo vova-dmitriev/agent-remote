@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { AgentProvider, ErrorCode, FrameType, JiraRequestKind, SessionStatus, type AppSnapshot, type JiraIssueSummary } from '@protocol';
+import { AgentProvider, ErrorCode, FrameType, HttpStatus, JiraRequestKind, SessionStatus, type AppSnapshot, type JiraIssueSummary } from '@protocol';
 import { HOME_IDS } from '@/app/config/test-ids.js';
 import { HomeTab } from '@/app/config/values.js';
 import { SESSION_CREATE_IDS } from '@/features/create-session/config/test-ids.js';
@@ -110,6 +110,8 @@ test('lists my tickets, opens a ticket’s chat, and starts work on a ticket wit
   await expect(byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-3' })).toHaveCount(0);
 
   await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' }).click();
+  // A ticket with a chat still offers another one.
+  await expect(page.getByTestId(SESSION_CREATE_IDS.ticket.submit)).toBeVisible();
   await byTestId(page, TICKET_CARD_IDS.chat, { 'session-id': 'terminal-session' }).click();
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('DEMO-2: Fix sync');
 
@@ -147,7 +149,7 @@ test('shows an unreachable Mac as a message with Retry, then the board once it a
   let refuse = true;
 
   await page.route('**/devices/*/jira', (route) =>
-    refuse ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: ErrorCode.DEVICE_OFFLINE }) }) : route.continue(),
+    refuse ? route.fulfill({ status: HttpStatus.Conflict, contentType: 'application/json', body: JSON.stringify({ code: ErrorCode.DEVICE_OFFLINE }) }) : route.continue(),
   );
 
   await openTasks(page);

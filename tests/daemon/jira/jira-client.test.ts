@@ -96,6 +96,19 @@ describe('JiraClient', () => {
     expect(seen.every((request) => request.headers.authorization === basic)).toBe(true);
   });
 
+  it('shares one sign-in between requests that start together on a cold client', async () => {
+    const jira = client();
+
+    const replies = await Promise.all([
+      jira.myself(),
+      jira.get('/rest/agile/1.0/board/588/configuration', {}),
+      jira.get('/rest/agile/1.0/board/588/sprint', { state: 'active' }),
+    ]);
+
+    expect(replies).toHaveLength(3);
+    expect(logins).toBe(1);
+  });
+
   it('signs in again once when Jira forgets the session', async () => {
     const jira = client();
 

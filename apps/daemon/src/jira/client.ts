@@ -19,6 +19,7 @@ const sessionSchema = (value: unknown) => {
  */
 export class JiraClient {
   private cookie: string | undefined;
+  private signingIn: Promise<void> | undefined;
 
   constructor(
     private readonly settings: { url: string },
@@ -72,14 +73,20 @@ export class JiraClient {
     const secrets = await this.credentials();
 
     if (!this.cookie) {
-      await this.login(secrets);
+      await this.signIn(secrets);
     }
 
+    const used = this.cookie;
     let response = await this.request(url, secrets);
 
     if (response.status === HttpStatus.Unauthorized) {
       await response.body?.cancel();
-      await this.login(secrets);
+
+      // Another request may already have signed in again; only a cookie this request was refused with is renewed.
+      if (!this.cookie || this.cookie === used) {
+        await this.signIn(secrets);
+      }
+
       response = await this.request(url, secrets);
     }
 
@@ -95,6 +102,15 @@ export class JiraClient {
     }
 
     return response;
+  }
+
+  /** One form login shared by every request waiting on it: parallel reads of a cold board sign in once. */
+  private signIn(secrets: JiraCredentials) {
+    this.signingIn ??= this.login(secrets).finally(() => {
+      this.signingIn = undefined;
+    });
+
+    return this.signingIn;
   }
 
   private async login(secrets: JiraCredentials) {

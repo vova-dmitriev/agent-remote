@@ -68,3 +68,33 @@ it("starts a session in a project only on the owner's live device, and returns t
     await f.close();
   }
 });
+
+it('asks a device for a named session with a first prompt only once it understands them', async () => {
+  const f = await attachmentRelayFixture();
+
+  const send = async (body: unknown) => {
+    const response = await fetch(`${f.origin}/devices/${encodeURIComponent(f.deviceId)}/sessions`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${f.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    return response.json();
+  };
+
+  const named = {
+    provider: AgentProvider.Claude,
+    cwd: '/synthetic/projects/alpha',
+    title: 'DEMO-1: Synthetic',
+    prompt: 'DEMO-1',
+  };
+
+  try {
+    const old = f.connect('/ws/device', f.deviceToken, { protocolVersion: RelayProtocolFeature.Jira - 1 });
+
+    await old.next(FrameType.Authenticated);
+    expect(await send(named)).toEqual({ code: ErrorCode.CAPABILITY_UNAVAILABLE });
+  } finally {
+    await f.close();
+  }
+});

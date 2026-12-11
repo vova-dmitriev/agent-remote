@@ -139,13 +139,11 @@ export class DevicesController {
   @HttpCode(HttpStatus.Ok)
   async createSession(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() body: unknown) {
     const session = projectSessionSchema.parse(body);
+    // An older device rejects a frame with fields it does not know, and drops its own connection over it.
+    const named = session.title !== undefined || session.prompt !== undefined;
+    const feature = named ? RelayProtocolFeature.Jira : RelayProtocolFeature.ProjectSessions;
 
-    return {
-      sessionId: await this.requests.createSession(
-        await this.liveDevice(p, id, RelayProtocolFeature.ProjectSessions),
-        session,
-      ),
-    };
+    return { sessionId: await this.requests.createSession(await this.liveDevice(p, id, feature), session) };
   }
 
   @Get(':id/events')

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { AgentProvider, CommandActionType, SessionStatus, type Session } from '@protocol';
+import { AgentProvider, CommandActionType, CommandStatus, SessionStatus, type Session } from '@protocol';
 import { ProjectSessions } from '@daemon/sessions/projects/project-sessions.js';
 import { sendFirstPrompt } from '@daemon/sessions/projects/first-prompt.js';
 
@@ -112,7 +112,11 @@ describe('sendFirstPrompt', () => {
     vi.useFakeTimers();
 
     let current = session(SessionStatus.Unknown);
-    const dispatch = vi.fn(async (_command: unknown) => ({ commandId: 'c', status: 'delivered' }));
+
+    const dispatch = vi.fn(async (_command: unknown) => ({
+      commandId: 'c',
+      status: CommandStatus.Dispatched,
+    }));
 
     const sent = sendFirstPrompt({ session: () => current, dispatch }, 's', 'DEMO-1', {
       every: 100,

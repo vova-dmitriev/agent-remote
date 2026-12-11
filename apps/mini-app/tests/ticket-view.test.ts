@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { JiraBoard, JiraIssueSummary } from "@protocol"
 import { TicketScope } from "../src/widgets/ticket-board/config/values"
 import { boardSections, formatHours, scopeCounts } from "../src/widgets/ticket-board/lib/ticket-view"
+import { attachmentBlob } from "../src/widgets/ticket-board/lib/open-attachment"
 
 const issue = (key: string, column: string, mine: boolean): JiraIssueSummary => ({
   key,
@@ -55,5 +56,14 @@ describe("formatHours", () => {
     expect(formatHours(7_200)).toBe("2h")
     expect(formatHours(0)).toBe("0h")
     expect(formatHours(null)).toBe("—")
+  })
+})
+
+describe("attachmentBlob", () => {
+  it("hands every file over as inert bytes, whatever type Jira claims", async () => {
+    const blob = attachmentBlob({ filename: "page.html", mimeType: "text/html", data: btoa("<script>synthetic</script>") })
+
+    expect(blob.type).toBe("application/octet-stream")
+    expect(await blob.text()).toBe("<script>synthetic</script>")
   })
 })
