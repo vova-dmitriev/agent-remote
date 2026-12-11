@@ -18,6 +18,8 @@ import type {
   AnalyticsReport,
   RulesReply,
   RulesRequest,
+  JiraReply,
+  JiraRequest,
   SessionRemoval,
   ModelChoice,
   PermissionMode,
@@ -56,6 +58,8 @@ export interface ApplicationOperations {
   usageReport(deviceId: string, query: AnalyticsQuery): Promise<AnalyticsReport>
   /** Lists or changes the owner's rules for agents' commands, kept on the device. */
   rules(deviceId: string, request: RulesRequest): Promise<RulesReply>
+  /** The owner's Jira board, a ticket or an attachment, read by the device; absent where the host has no relay. */
+  jira?(deviceId: string, request: JiraRequest): Promise<JiraReply>
   claimDevice(code: string): Promise<unknown>
   revokeDevice(deviceId: string): Promise<unknown>
   getReadingPosition(sessionId: string): Promise<ReadingPositionResponse>

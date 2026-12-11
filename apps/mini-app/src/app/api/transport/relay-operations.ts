@@ -6,8 +6,6 @@ import {
   accountPreferencesSchema,
   readingPositionResponseSchema,
   sessionFileSchema,
-  analyticsReportSchema,
-  rulesReplySchema,
   sessionSkillsSchema,
   sessionSchema,
   historySchema,
@@ -15,8 +13,6 @@ import {
   HISTORY_SEARCH_MESSAGES,
   CodedError,
   ErrorCode,
-  type RulesRequest,
-  type AnalyticsQuery,
   type PreferencePatch,
   type ReadingPosition,
   type SessionRemoval,
@@ -31,9 +27,9 @@ import {
 import { z } from "zod"
 import type { ApplicationOperations, Device } from "@/shared/api"
 import { aroundQuery } from "@/entities/session"
-import { RelayCommandOperations } from "./relay-command-operations"
+import { RelayDeviceOperations } from "./relay-device-operations"
 
-export abstract class RelayOperations extends RelayCommandOperations implements ApplicationOperations {
+export abstract class RelayOperations extends RelayDeviceOperations implements ApplicationOperations {
   async listSessions(deviceId: string, provider: ProviderFilterValue, cursor?: string) {
     const query = new URLSearchParams({ provider })
 
@@ -158,18 +154,6 @@ export abstract class RelayOperations extends RelayCommandOperations implements 
     const query = new URLSearchParams({ path })
 
     return sessionFileSchema.parse(await this.request("/sessions/" + encodeURIComponent(sessionId) + "/file?" + query))
-  }
-
-  async rules(deviceId: string, request: RulesRequest) {
-    return rulesReplySchema.parse(
-      await this.request("/devices/" + encodeURIComponent(deviceId) + "/rules", { method: "POST", body: JSON.stringify(request) }),
-    )
-  }
-
-  async usageReport(deviceId: string, analytics: AnalyticsQuery) {
-    const query = new URLSearchParams(Object.entries(analytics).filter((entry): entry is [string, string] => entry[1] !== undefined))
-
-    return analyticsReportSchema.parse(await this.request("/devices/" + encodeURIComponent(deviceId) + "/analytics?" + query))
   }
 
   devices() {

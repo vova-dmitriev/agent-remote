@@ -6,6 +6,7 @@ import { activityRU } from "./activity"
 import { extensionRU } from "./extension"
 import { usageRU } from "./usage"
 import { rulesRU } from "./rules"
+import { jiraRU } from "./jira"
 import { attachmentsRU } from "./attachments"
 import type { Dictionary } from "../types"
 
@@ -18,6 +19,7 @@ export const ru = {
   ...sessionControlsRU,
   ...usageRU,
   ...rulesRU,
+  ...jiraRU,
   ...attachmentsRU,
   sessionOnline: "Сессия онлайн",
   sessionOffline: "Сессия недоступна",

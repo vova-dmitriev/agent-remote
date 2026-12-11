@@ -6,6 +6,7 @@ import { activityEN } from "./activity"
 import { extensionEN } from "./extension"
 import { usageEN } from "./usage"
 import { rulesEN } from "./rules"
+import { jiraEN } from "./jira"
 import { attachmentsEN } from "./attachments"
 
 export const en = {
@@ -17,6 +18,7 @@ export const en = {
   ...sessionControlsEN,
   ...usageEN,
   ...rulesEN,
+  ...jiraEN,
   ...attachmentsEN,
   sessionOnline: "Session online",
   sessionOffline: "Session unavailable",
