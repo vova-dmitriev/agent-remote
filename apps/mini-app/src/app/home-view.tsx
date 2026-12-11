@@ -1,14 +1,14 @@
 import { useState } from "react"
 import { ConnectionStatus } from "@protocol"
 import { SessionsPage } from "@/pages/sessions"
-import { SessionCreation } from "@/features/create-session"
+import { SessionCreation, StartTicketWork } from "@/features/create-session"
 import { PairDevice } from "@/features/pair-device"
 import { DeviceAccess } from "@/features/device-access"
 import { Segmented, TicketBoard } from "@/widgets/ticket-board"
 import { useTranslation } from "@/shared/lib/hooks"
 import { useRuntime } from "@/shared/lib/runtime"
 import type { HomeViewProps } from "./model/types/home-view.types"
-import { sessionCreationProps } from "./model/session-creation-props"
+import { sessionCreationProps, startTicketWork } from "./model/session-creation-props"
 import { useHost } from "@/shared/lib/host"
 import { useSessionPageLoader } from "./model/session-pages/use-session-page-loader"
 import { HomeTab } from "./config/values"
@@ -21,6 +21,7 @@ export function HomeView({ model }: HomeViewProps) {
   const [tab, setTab] = useState<HomeTab>(HomeTab.Sessions)
   const pageLoader = useSessionPageLoader(model.state.deviceId, model.state.snapshot?.cursor.streamId ?? null)
   const jira = model.state.snapshot?.jira
+  const creation = sessionCreationProps(model)
   // The tab shows only where the host reaches a relay and the Mac has Jira settings at all.
   const tasks = jira !== undefined && Boolean(runtime.client?.jira)
 
@@ -48,13 +49,25 @@ export function HomeView({ model }: HomeViewProps) {
         />
       ) : null}
       {tasks && tab === HomeTab.Tasks ? (
-        <TicketBoard deviceId={model.state.deviceId ?? undefined} configured={jira === true} onOpenSession={openSession} />
+        <TicketBoard
+          deviceId={model.state.deviceId ?? undefined}
+          configured={jira === true}
+          onOpenSession={openSession}
+          startWork={(issue) => (
+            <StartTicketWork
+              ticketKey={issue.key}
+              projects={creation.projects ?? []}
+              online={creation.online}
+              onStart={(cwd, provider) => startTicketWork(model, issue, cwd, provider)}
+            />
+          )}
+        />
       ) : (
         <SessionsPage
           sessions={model.state.snapshot?.sessions ?? []}
           pageScope={pageLoader.scope}
           onLoadPage={pageLoader.loadPage}
-          creation={<SessionCreation {...sessionCreationProps(model)} />}
+          creation={<SessionCreation {...creation} />}
           connected={!!model.devices.length}
           loading={model.loading}
           onSelect={(session) => {

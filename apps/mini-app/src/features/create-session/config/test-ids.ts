@@ -23,4 +23,16 @@ export const SESSION_CREATE_IDS = {
     search: "create-project-search",
   },
   projectOption: "create-project-option",
+  ticket: {
+    root: "ticket-start",
+    submit: "ticket-start-submit",
+    error: "ticket-start-error",
+    provider: { root: "ticket-start-provider", trigger: "ticket-start-provider-trigger", panel: "ticket-start-provider-panel" },
+    project: {
+      root: "ticket-start-project",
+      trigger: "ticket-start-project-trigger",
+      panel: "ticket-start-project-panel",
+      search: "ticket-start-project-search",
+    },
+  },
 } as const

@@ -1,5 +1,14 @@
 import type { ComponentProps } from "react"
-import { AgentProvider, CommandActionType, ConnectionStatus, DeviceStatus, ErrorCode, type ModelChoice, type Session } from "@protocol"
+import {
+  AgentProvider,
+  CommandActionType,
+  ConnectionStatus,
+  DeviceStatus,
+  ErrorCode,
+  type JiraIssueSummary,
+  type ModelChoice,
+  type Session,
+} from "@protocol"
 import { AgentName, agentName } from "@/entities/session"
 import type { SessionCreation } from "@/features/create-session"
 import type { useApplication } from "./use-application"
@@ -13,6 +22,7 @@ async function startInProject(
   provider: AgentProvider,
   model?: ModelChoice,
   resume?: string,
+  named?: { title: string; prompt: string },
 ) {
   const lease = runtime.current()
 
@@ -23,9 +33,25 @@ async function startInProject(
     cwd,
     ...(model ? { model } : {}),
     ...(resume ? { resume } : {}),
+    ...named,
   })
 
   commands.openCreatedSession(sessionId)
+}
+
+const TICKET_TITLE_SUMMARY = 60
+
+/** Starts work on a ticket: a session titled `KEY: summary`, whose first prompt is the key, so the ticket finds it. */
+export function startTicketWork(
+  application: ReturnType<typeof useApplication>,
+  ticket: Pick<JiraIssueSummary, "key" | "summary">,
+  cwd: string,
+  provider: AgentProvider,
+) {
+  const summary = ticket.summary.trim().slice(0, TICKET_TITLE_SUMMARY).trim()
+  const title = summary ? `${ticket.key}: ${summary}` : `${ticket.key}:`
+
+  return startInProject(application, cwd, provider, undefined, undefined, { title, prompt: ticket.key })
 }
 
 /** Continues a dead session's conversation, by the agent's own id, in a new session in its folder. */
