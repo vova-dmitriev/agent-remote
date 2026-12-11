@@ -102,7 +102,7 @@ describe('Jira frames', () => {
   });
 
   it('raises the relay protocol to the Jira level', () => {
-    expect(RelayProtocolFeature.Jira).toBe(19);
-    expect(RELAY_PROTOCOL.Current).toBe(19);
+    expect(RelayProtocolFeature.Jira).toBe(20);
+    expect(RELAY_PROTOCOL.Current).toBe(20);
   });
 });
