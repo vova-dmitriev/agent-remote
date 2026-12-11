@@ -29,6 +29,7 @@ import { z } from 'zod';
 import { sessionChangesSchema, sessionFileQuerySchema, sessionFileSchema } from './file-changes.js';
 import { permissionRuleSchema, rulesReplySchema, rulesRequestSchema } from '../rules/schemas.js';
 import { skillsRequestFrameSchema, skillsResultFrameSchema } from '../skills/frames.js';
+import { jiraRequestFrameSchema, jiraResultFrameSchema } from '../jira/frames.js';
 import {
   analyticsQuerySchema,
   analyticsReportSchema,
@@ -186,6 +187,10 @@ export const projectSessionSchema = z.strictObject({
   model: modelChoiceSchema.optional(),
   /** Continues this conversation instead of starting an empty one. */
   resume: resumeIdSchema.optional(),
+  /** The name the device gives the new session in its agent. */
+  title: z.string().trim().min(1).max(512).optional(),
+  /** The first prompt the device sends the new session. */
+  prompt: z.string().trim().min(1).max(4096).optional(),
 });
 export type ProjectSession = z.infer<typeof projectSessionSchema>;
 /** The device's answer to a project session: the new session's id. */
@@ -370,6 +375,8 @@ export const snapshotSchema = z.strictObject({
   models: z.array(providerModelsSchema).max(2).optional(),
   /** Project directories the owner can start a session in without one there yet (a shared VM's projects root). */
   projects: z.array(projectPathSchema).max(200).optional(),
+  /** Whether the device can read the owner's Jira board; absent on a device that cannot. */
+  jira: z.boolean().optional(),
 });
 export const appFrameSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal(FrameType.Auth), token: id }),
@@ -443,6 +450,7 @@ export const sessionListResultFrameSchema = z.strictObject({
 });
 export const deviceFrameSchema = z.discriminatedUnion('type', [
   skillsResultFrameSchema,
+  jiraResultFrameSchema,
   sessionListResultFrameSchema,
   z.strictObject({
     type: z.literal(FrameType.ProfilesResult),
@@ -528,6 +536,7 @@ export const deviceFrameSchema = z.discriminatedUnion('type', [
 ]);
 export const serverFrameSchema = z.discriminatedUnion('type', [
   skillsRequestFrameSchema,
+  jiraRequestFrameSchema,
   sessionListReadFrameSchema,
   z.strictObject({ type: z.literal(FrameType.ProfilesCancel), requestId: z.uuid(), epoch: id }),
   z.strictObject({

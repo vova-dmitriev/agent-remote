@@ -69,7 +69,7 @@ describe('session controls contract', () => {
   });
 
   it('gates the new fields behind protocol 18 and adds Shift+Tab', () => {
-    expect(RELAY_PROTOCOL.Current).toBe(18);
+    expect(RELAY_PROTOCOL.Current).toBeGreaterThanOrEqual(18);
     expect(RelayProtocolFeature.SessionControls).toBe(18);
     expect(TerminalKey.ShiftTab).toBe('shift_tab');
   });

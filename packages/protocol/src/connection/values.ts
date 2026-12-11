@@ -63,6 +63,8 @@ export const FrameType = {
   RulesResult: 'rules_result',
   SkillsRequest: 'skills_request',
   SkillsResult: 'skills_result',
+  JiraRequest: 'jira_request',
+  JiraResult: 'jira_result',
   SessionListRead: 'session_list_read',
   SessionListResult: 'session_list_result',
   Ack: 'ack',
