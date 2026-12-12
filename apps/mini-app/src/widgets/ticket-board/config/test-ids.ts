@@ -3,6 +3,7 @@ export const TICKET_BOARD_IDS = {
   title: "ticket-board-title",
   scope: "ticket-board-scope",
   section: "ticket-board-section",
+  sectionToggle: "ticket-board-section-toggle",
   loading: "ticket-board-loading",
   failed: "ticket-board-failed",
   retry: "ticket-board-retry",

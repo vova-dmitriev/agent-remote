@@ -140,6 +140,25 @@ test('lists my tickets, opens a ticket’s chat, and starts work on a ticket wit
     .toEqual([{ provider: AgentProvider.Codex, cwd: '/synthetic/project', title: 'DEMO-3: Synthetic ticket DEMO-3', prompt: 'DEMO-3' }]);
 });
 
+test('folds a board column and remembers it after a reload', async ({ page }) => {
+  companion(jiraSnapshot(true));
+  await openTasks(page);
+
+  const toggle = byTestId(page, TICKET_BOARD_IDS.sectionToggle, { column: 'In Progress' });
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' })).toHaveCount(0);
+  await expect(page.getByTestId(TICKET_ROW_IDS.root)).toHaveCount(1);
+
+  await page.reload();
+  await byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks }).click();
+  await expect(byTestId(page, TICKET_BOARD_IDS.sectionToggle, { column: 'In Progress' })).toHaveAttribute('aria-expanded', 'false');
+  await byTestId(page, TICKET_BOARD_IDS.sectionToggle, { column: 'In Progress' }).click();
+  await expect(byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' })).toBeVisible();
+});
+
 test('says Jira is not configured on the Mac when its credentials do not read', async ({ page }) => {
   companion(jiraSnapshot(false));
   await openTasks(page);
