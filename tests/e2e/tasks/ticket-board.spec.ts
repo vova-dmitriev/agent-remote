@@ -117,15 +117,17 @@ test('lists my tickets, opens a ticket’s chat, and starts work on a ticket wit
   await page.getByTestId(TICKET_CARD_IDS.continue).click();
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('DEMO-2: Fix sync');
 
+  // Back from a chat opened through Tasks lands on Tasks, in the scope it was left in.
   await page.getByTestId(SESSION_PAGE_IDS.back).click();
-  await byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks }).click();
+  await expect(byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks })).toHaveAttribute('aria-pressed', 'true');
+  await byTestId(page, SEGMENTED_IDS.option, { value: TicketScope.Open }).click();
   await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-2' }).click();
   await byTestId(page, TICKET_CARD_IDS.chat, { 'session-id': 'terminal-session' }).click();
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('DEMO-2: Fix sync');
 
   await page.getByTestId(SESSION_PAGE_IDS.back).click();
-  await byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks }).click();
-  await byTestId(page, SEGMENTED_IDS.option, { value: TicketScope.Open }).click();
+  await expect(byTestId(page, SEGMENTED_IDS.option, { value: HomeTab.Tasks })).toHaveAttribute('aria-pressed', 'true');
+  await expect(byTestId(page, SEGMENTED_IDS.option, { value: TicketScope.Open })).toHaveAttribute('aria-pressed', 'true');
   await byTestId(page, TICKET_ROW_IDS.root, { 'ticket-key': 'DEMO-3' }).click();
   await expect(page.getByTestId(TICKET_CARD_IDS.noChat)).toBeVisible();
   // The pickers open over the card's modal dialog.

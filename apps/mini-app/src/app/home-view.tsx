@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { ConnectionStatus, ErrorCode, ProviderFilterValue } from "@protocol"
 import { SessionsPage } from "@/pages/sessions"
 import { SessionCreation, StartTicketWork } from "@/features/create-session"
@@ -6,6 +5,7 @@ import { PairDevice } from "@/features/pair-device"
 import { DeviceAccess } from "@/features/device-access"
 import { Segmented, TicketBoard } from "@/widgets/ticket-board"
 import { useTranslation } from "@/shared/lib/hooks"
+import { useSessionChoice } from "@/shared/lib/session-choice"
 import { useRuntime } from "@/shared/lib/runtime"
 import type { HomeViewProps } from "./model/types/home-view.types"
 import { sessionCreationProps, startTicketWork } from "./model/session-creation-props"
@@ -15,11 +15,13 @@ import { HomeTab } from "./config/values"
 import { findSession } from "./model/find-session"
 import { HOME_IDS } from "./config/test-ids"
 
+const HOME_TAB_STORAGE_KEY = "agent-remote:home-tab"
+
 export function HomeView({ model }: HomeViewProps) {
   const host = useHost()
   const { t } = useTranslation()
   const runtime = useRuntime()
-  const [tab, setTab] = useState<HomeTab>(HomeTab.Sessions)
+  const [tab, setTab] = useSessionChoice(HOME_TAB_STORAGE_KEY, Object.values(HomeTab), HomeTab.Sessions)
   const pageLoader = useSessionPageLoader(model.state.deviceId, model.state.snapshot?.cursor.streamId ?? null)
   const jira = model.state.snapshot?.jira
   const creation = sessionCreationProps(model)

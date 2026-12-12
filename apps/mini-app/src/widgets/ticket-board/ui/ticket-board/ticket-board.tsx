@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useSessionChoice } from "@/shared/lib/session-choice"
 import { TicketScope } from "@/widgets/ticket-board/config/values"
 import { useTicket, useTicketAttachment, useTicketBoard } from "@/widgets/ticket-board/model/use-jira"
 import { openAttachment } from "@/widgets/ticket-board/lib/open-attachment"
@@ -6,9 +7,11 @@ import { TicketCard } from "../ticket-card/ticket-card"
 import { TicketBoardView } from "./ticket-board-view"
 import type { TicketBoardProps } from "./ticket-board.types"
 
+const TICKET_SCOPE_STORAGE_KEY = "agent-remote:ticket-scope"
+
 /** The Tasks tab: the sprint board read through the owner's Mac, and the ticket the owner opened. */
 export function TicketBoard({ deviceId, configured, onOpenSession, startWork }: TicketBoardProps) {
-  const [scope, setScope] = useState<TicketScope>(TicketScope.Mine)
+  const [scope, setScope] = useSessionChoice(TICKET_SCOPE_STORAGE_KEY, Object.values(TicketScope), TicketScope.Mine)
   const [key, setKey] = useState<string | null>(null)
   const board = useTicketBoard(deviceId, configured)
   const ticket = useTicket(deviceId, key)
