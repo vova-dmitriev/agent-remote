@@ -69,6 +69,38 @@ it('lists scoped user-invocable Claude skills and applies hidden and byte limits
   }
 });
 
+it('lists a skill folder linked into a skills root without walking the link target', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'session-skills-linked-'));
+  const home = join(root, 'home');
+  const cwd = join(root, 'project');
+  const shared = join(root, 'shared', 'writer');
+
+  try {
+    await mkdir(join(home, '.claude', 'skills'), { recursive: true });
+    await mkdir(join(shared, 'nested'), { recursive: true });
+    await mkdir(cwd, { recursive: true });
+    await writeFile(join(shared, 'SKILL.md'), '---\nname: writer\ndescription: Linked skill\n---\nPRIVATE');
+    await writeFile(join(shared, 'nested', 'SKILL.md'), '---\nname: nested\ndescription: Not walked\n---\n');
+    await writeFile(join(root, 'loose.md'), '---\nname: loose\ndescription: Not a folder\n---\n');
+    await symlink(shared, join(home, '.claude', 'skills', 'writer'));
+    await symlink(join(root, 'loose.md'), join(home, '.claude', 'skills', 'loose'));
+    await symlink(join(root, 'missing'), join(home, '.claude', 'skills', 'dangling'));
+
+    const result = await discoverSessionSkills({
+      cwd,
+      home,
+      configDirectory: join(home, '.claude'),
+      args: [],
+      assertCurrent: async () => {},
+    });
+
+    expect(result.skills).toEqual([{ name: 'writer', description: 'Linked skill', invocation: '/writer' }]);
+    expect(JSON.stringify(result)).not.toContain(shared);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 it('limits output by UTF-8 bytes and marks omitted metadata as truncated', async () => {
   const root = await mkdtemp(join(tmpdir(), 'session-skills-size-'));
   const home = join(root, 'home');
