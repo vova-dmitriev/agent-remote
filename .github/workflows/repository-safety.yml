@@ -65,7 +65,7 @@ jobs:
           unzip -t artifacts/chrome-extension/agent-remote-chrome-extension.zip
           npm run verify:extension
   extension-browser:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -81,7 +81,7 @@ jobs:
       - name: Exercise MV3 assets and synthetic native host in temporary profiles
         run: npm run test:extension:e2e
   desktop:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
