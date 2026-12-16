@@ -12,7 +12,7 @@ export function SessionActivity({ session, available }: SessionActivityProps) {
 
   return (
     <div
-      className="flex min-h-[22px] flex-none items-center gap-[7px] px-[9px] py-[2px] text-[12px] leading-[18px] text-muted-foreground"
+      className="flex min-h-[22px] flex-none items-center gap-[8px] px-[8px] py-[2px] text-[12px] leading-[18px] text-muted-foreground"
       role="status"
       aria-live="polite"
       data-testid={ACTIVITY_IDS.root}

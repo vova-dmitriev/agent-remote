@@ -9,7 +9,7 @@ export function SessionListEmpty({ sessions, connected, loading, pagesLoading, p
   if (!connected || loading || pagesLoading || hasMore || pagesFailed || sessions.length) return null
 
   return (
-    <div className="p-[30px] text-center phone:px-0 phone:pt-[45px] phone:pb-[60px]" data-testid={SESSIONS_PAGE_IDS.empty}>
+    <div className="p-[32px] text-center phone:px-0 phone:pt-[44px] phone:pb-[60px]" data-testid={SESSIONS_PAGE_IDS.empty}>
       <h2>{t("macConnected")}</h2>
       <p className={emptyStateTextClass}>{t("connectSession")}</p>
     </div>

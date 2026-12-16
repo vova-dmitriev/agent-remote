@@ -12,8 +12,15 @@ const SOURCE_ROOTS = [
   'packages/transport/src',
 ];
 
-/** Localized copy lives only in dictionaries: the Mini App's i18n and the bot's notification copy. */
-const DICTIONARIES = ['apps/mini-app/src/shared/lib/i18n/', 'apps/server/src/notifications/copy/'];
+/**
+ * Localized copy lives only in dictionaries: the Mini App's i18n, the bot's notification copy and the prompt the
+ * companion writes to a Codex thread for its owner.
+ */
+const DICTIONARIES = [
+  'apps/mini-app/src/shared/lib/i18n/',
+  'apps/server/src/notifications/copy/',
+  'apps/daemon/src/sessions/auto-continue/prompt-copy.ts',
+];
 
 const SOURCE = /\.(ts|tsx|mjs)$/;
 const EXCLUDED = /\.(stories|test|spec)\.[a-z]+$/;

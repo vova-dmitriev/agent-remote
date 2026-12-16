@@ -12,6 +12,7 @@ import { loadConfig, localSecret, multiUserMode, socketPath, stateDirectory } fr
 import { readRelayStatus, relayStatusIsLive } from './diagnostics/relay-status.js';
 import { requestLocal } from './code/hooks/ipc.js';
 import { deliverHook, hookTargets } from './code/hooks/hook-delivery.js';
+import { headlessClaude } from './code/headless-claude.js';
 import { hookHoldTimeoutMs } from './code/hooks/input/hook-timeout.js';
 import { installHooks, uninstallHooks } from './code/hooks/install-hooks.js';
 import { startDaemon } from './main.js';
@@ -48,7 +49,18 @@ export async function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
-  if (command === CliCommand.Personal) {
+  if (command === CliCommand.Personal && args[0]) {
+    const { PersonalServiceAction, runPersonalService } = await import('./cli/personal/personal-service.js');
+    const action = Object.values(PersonalServiceAction).find((value) => value === args[0]);
+
+    if (action) {
+      const { installationRoot } = await import('./desktop/bridge-client.js');
+
+      await runPersonalService(action, { root: installationRoot() });
+
+      return;
+    }
+  } else if (command === CliCommand.Personal) {
     const { startPersonal } = await import('./cli/personal/personal.js');
 
     await startPersonal();
@@ -303,6 +315,14 @@ export async function runCli(argv = process.argv.slice(2)) {
 
       const payload = JSON.parse(input);
       const agent = args.includes(CODEX_HOOK_FLAG) ? HookAgent.Codex : HookAgent.Claude;
+      const terminal = process.env.CLAUDE_REMOTE_WRAPPER_ID ?? hookCmuxSurface(process.env).cmuxSurface;
+
+      // A `claude -p` run from inside a remote session is not that terminal's session: leave it unobserved.
+      if (agent === HookAgent.Claude && terminal && (await headlessClaude(process.ppid))) {
+        process.stdout.write('{}\n');
+
+        return;
+      }
 
       // The CLI daemon and a desktop companion both watch this Mac's sessions; the first decision answers.
       const output = await deliverHook(
@@ -366,6 +386,6 @@ export async function runCli(argv = process.argv.slice(2)) {
   }
 
   process.stdout.write(
-    'remote personal\nremote connect [relayUrl]\nremote pair <https://relay>\nremote start\nremote hooks install|uninstall\nremote shell install\nremote claude [--resume <session-id>]\nremote cmux [--window <uuid>] [--resume <session-id>]\nremote desktop bind chat|code\nremote codex [resume <thread-id>]\nremote codex connect cli|desktop [thread-id] [--socket <absolute-path>]\nremote status\n',
+    'remote personal [install|uninstall|start|stop|restart]\nremote connect [relayUrl]\nremote pair <https://relay>\nremote start\nremote hooks install|uninstall\nremote shell install\nremote claude [--resume <session-id>]\nremote cmux [--window <uuid>] [--resume <session-id>]\nremote desktop bind chat|code\nremote codex [resume <thread-id>]\nremote codex connect cli|desktop [thread-id] [--socket <absolute-path>]\nremote status\n',
   );
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { SessionStatus } from "@protocol"
+import { MessageRole, SessionStatus } from "@protocol"
 import { terminalSession, chatSession, codexCliSession, codexDesktopSession } from "@storybook-fixtures/session"
 import { SessionCard } from "./session-card"
 
@@ -23,4 +23,13 @@ export const CodexDesktop: Story = { args: { session: codexDesktopSession } }
 export const UnknownModel: Story = { args: { session: { ...terminalSession, model: undefined } } }
 export const LongModel: Story = {
   args: { session: { ...terminalSession, model: "synthetic-provider-model-with-a-long-version-and-deployment-name" } },
+}
+
+const minutesAgo = (minutes: number) => Date.now() - minutes * 60_000
+
+export const AgentReplied: Story = {
+  args: { session: { ...terminalSession, lastMessageAt: minutesAgo(4), lastMessageRole: MessageRole.Assistant } },
+}
+export const OwnerWrote: Story = {
+  args: { session: { ...terminalSession, lastMessageAt: minutesAgo(180), lastMessageRole: MessageRole.User } },
 }

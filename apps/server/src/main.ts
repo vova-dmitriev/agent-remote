@@ -41,6 +41,7 @@ async function main() {
     permissionsEnabled: process.env.REMOTE_PERMISSIONS_ENABLED === '1',
     staticDirectory: resolve('dist/mini-app'),
     ...(process.env.REMOTE_OPERATOR_TOKEN ? { operatorToken: process.env.REMOTE_OPERATOR_TOKEN } : {}),
+    ...(process.env.WHISPER_URL ? { whisperUrl: process.env.WHISPER_URL } : {}),
   });
 
   const worker = new NotificationWorker(

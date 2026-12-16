@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react"
 import { SubagentStatus } from "@protocol"
 import { useTranslation } from "@/shared/lib/hooks"
 import { SUBAGENT_IDS } from "@/pages/session/config/test-ids"
@@ -14,8 +15,17 @@ export function SubagentPanel({ agents = [], online, onOpen }: SubagentPanelProp
   if (!agents.length) return null
 
   return (
-    <details className="flex-[0_0_auto] border-b border-border text-[0.75rem]" data-testid={SUBAGENT_IDS.root}>
-      <summary className="cursor-pointer py-[0.4rem] text-muted-foreground" data-testid={SUBAGENT_IDS.toggle}>
+    <details className="group/disclosure flex-[0_0_auto] border-b border-border text-[0.75rem]" data-testid={SUBAGENT_IDS.root}>
+      <summary
+        className="flex cursor-pointer list-none items-center gap-[4px] [&::-webkit-details-marker]:hidden py-[0.4rem] text-muted-foreground"
+        data-testid={SUBAGENT_IDS.toggle}
+      >
+        <ChevronRight
+          size={16}
+          strokeWidth={1.5}
+          className="shrink-0 transition-transform group-open/disclosure:rotate-90"
+          aria-hidden="true"
+        />
         {t("subagents")} · {t("subagentsCount", { active, total: agents.length })}
         {!online ? (
           <span className="ml-[0.5rem]" data-testid={SUBAGENT_IDS.offline}>

@@ -13,6 +13,7 @@ const TERMINAL_KEY_BYTES: Record<TerminalKey, string> = {
   [TerminalKey.Up]: '\x1b[A',
   [TerminalKey.Down]: '\x1b[B',
   [TerminalKey.Interrupt]: '\x03',
+  [TerminalKey.ShiftTab]: '\x1b[Z',
 };
 
 export interface Disposable {

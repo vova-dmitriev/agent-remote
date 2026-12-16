@@ -6,8 +6,6 @@ import {
   accountPreferencesSchema,
   readingPositionResponseSchema,
   sessionFileSchema,
-  analyticsReportSchema,
-  rulesReplySchema,
   sessionSkillsSchema,
   sessionSchema,
   historySchema,
@@ -15,12 +13,11 @@ import {
   HISTORY_SEARCH_MESSAGES,
   CodedError,
   ErrorCode,
-  type RulesRequest,
-  type AnalyticsQuery,
   type PreferencePatch,
   type ReadingPosition,
   type SessionRemoval,
   type ModelChoice,
+  type PermissionMode,
   type ProviderFilterValue,
   SessionListLimits,
   type ProjectSession,
@@ -30,9 +27,9 @@ import {
 import { z } from "zod"
 import type { ApplicationOperations, Device } from "@/shared/api"
 import { aroundQuery } from "@/entities/session"
-import { RelayCommandOperations } from "./relay-command-operations"
+import { RelayDeviceOperations } from "./relay-device-operations"
 
-export abstract class RelayOperations extends RelayCommandOperations implements ApplicationOperations {
+export abstract class RelayOperations extends RelayDeviceOperations implements ApplicationOperations {
   async listSessions(deviceId: string, provider: ProviderFilterValue, cursor?: string) {
     const query = new URLSearchParams({ provider })
 
@@ -128,24 +125,23 @@ export abstract class RelayOperations extends RelayCommandOperations implements 
   }
 
   pinSession(sessionId: string, generation: string, pinned: boolean) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/pin", {
-      method: "PUT",
-      body: JSON.stringify({ pinned, generation }),
-    })
+    return this.sessionCall(sessionId, "/pin", HttpRequestMethod.Put, { pinned, generation })
   }
 
   removeSession(sessionId: string, generation: string, mode: SessionRemoval) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/remove", {
-      method: "POST",
-      body: JSON.stringify({ mode, generation }),
-    })
+    return this.sessionCall(sessionId, "/remove", HttpRequestMethod.Post, { mode, generation })
+  }
+
+  switchPermissionMode(sessionId: string, generation: string, mode: PermissionMode) {
+    return this.sessionCall(sessionId, "/permission-mode", HttpRequestMethod.Put, { mode, generation })
   }
 
   switchSessionModel(sessionId: string, generation: string, choice: ModelChoice) {
-    return this.request("/sessions/" + encodeURIComponent(sessionId) + "/model", {
-      method: "PUT",
-      body: JSON.stringify({ choice, generation }),
-    })
+    return this.sessionCall(sessionId, "/model", HttpRequestMethod.Put, { choice, generation })
+  }
+
+  private sessionCall(sessionId: string, path: string, method: HttpRequestMethod, body: object) {
+    return this.request("/sessions/" + encodeURIComponent(sessionId) + path, { method, body: JSON.stringify(body) })
   }
 
   async createProjectSession(deviceId: string, session: ProjectSession) {
@@ -158,18 +154,6 @@ export abstract class RelayOperations extends RelayCommandOperations implements 
     const query = new URLSearchParams({ path })
 
     return sessionFileSchema.parse(await this.request("/sessions/" + encodeURIComponent(sessionId) + "/file?" + query))
-  }
-
-  async rules(deviceId: string, request: RulesRequest) {
-    return rulesReplySchema.parse(
-      await this.request("/devices/" + encodeURIComponent(deviceId) + "/rules", { method: "POST", body: JSON.stringify(request) }),
-    )
-  }
-
-  async usageReport(deviceId: string, analytics: AnalyticsQuery) {
-    const query = new URLSearchParams(Object.entries(analytics).filter((entry): entry is [string, string] => entry[1] !== undefined))
-
-    return analyticsReportSchema.parse(await this.request("/devices/" + encodeURIComponent(deviceId) + "/analytics?" + query))
   }
 
   devices() {

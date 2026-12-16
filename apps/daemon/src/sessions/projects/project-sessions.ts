@@ -16,6 +16,10 @@ interface ProjectSessionsDeps {
   recent?: () => Promise<string[]>;
   monitor: { setProjects(paths: string[]): void };
   create: (action: CreateAction) => Promise<string>;
+  /** Names a new session in its agent. */
+  rename?: (sessionId: string, title: string) => Promise<unknown>;
+  /** Sends a new session its first prompt once it can take one; returns at once. */
+  prompt?: (sessionId: string, text: string) => void;
 }
 
 /**
@@ -73,12 +77,24 @@ export class ProjectSessions implements ProjectSessionsPort {
       throw new CodedError(ErrorCode.INVALID_PROJECT);
     }
 
-    return this.deps.create({
+    const id = await this.deps.create({
       type: CommandActionType.CreateSession,
       provider: session.provider,
       cwd,
       ...(session.model ? { model: session.model } : {}),
       ...(session.resume ? { resume: session.resume } : {}),
     });
+
+    if (session.title && this.deps.rename) {
+      await this.deps.rename(id, session.title).catch((error: unknown) => {
+        logDebug('sessions/project-sessions', error);
+      });
+    }
+
+    if (session.prompt) {
+      this.deps.prompt?.(id, session.prompt);
+    }
+
+    return id;
   }
 }

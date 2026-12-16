@@ -1,6 +1,7 @@
 import { ArrowLeft, Plus, RefreshCw } from "lucide-react"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
+import { formatMoment } from "@/shared/lib/time"
 import { ACCOUNTS_PAGE_IDS } from "../config/test-ids"
 import { useAccountsLayout } from "../model/layout/use-accounts-layout"
 import { AccountsFeedback } from "./status/accounts-feedback"
@@ -29,7 +30,7 @@ export function AccountsView({
         <Button data-testid={ACCOUNTS_PAGE_IDS.back} variant="ghost" size="icon" onClick={onBack} aria-label={t("accountsBack")}>
           <ArrowLeft />
         </Button>
-        <h1 data-testid={ACCOUNTS_PAGE_IDS.title} className="flex-1 text-[22px] tracking-[-0.5px]">
+        <h1 data-testid={ACCOUNTS_PAGE_IDS.title} className="flex-1 text-[24px]">
           {t("accountsTitle")}
         </h1>
         <Button
@@ -60,7 +61,7 @@ export function AccountsView({
       <AccountsFeedback data={data} online={online} error={error} pending={pending} busy={busy} onRecover={onRecover} />
       {data?.observedAt ? (
         <p data-testid={ACCOUNTS_PAGE_IDS.lastChecked} className="text-sm text-muted-foreground">
-          {t("accountsLastChecked", { time: new Date(data.observedAt).toLocaleString(language) })}
+          {t("accountsLastChecked", { time: formatMoment(data.observedAt, language) })}
         </p>
       ) : null}
       {!online || data?.available === false ? (

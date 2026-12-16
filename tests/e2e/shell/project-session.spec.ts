@@ -34,6 +34,6 @@ test("starts a first session in one of the VM's projects, where the owner has no
   await expect(page.getByTestId(SESSION_PAGE_IDS.title)).toHaveText('Project session');
 
   expect(await page.evaluate(() => (window as unknown as { projectSessions: unknown[] }).projectSessions)).toEqual([
-    { provider: 'codex', cwd: '/vm/projects/alpha' },
+    { provider: 'claude', cwd: '/vm/projects/alpha' },
   ]);
 });

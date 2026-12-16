@@ -4,7 +4,7 @@ export { useSessionConnection } from "./model/use-session-connection"
 export { useSessionSelection } from "./model/use-session-selection"
 export { useSessionStoreApi, useSessionStore } from "./model/context/use-session-store"
 export { SessionProvider } from "./ui/provider/session-provider"
-export { sourceNames, connectorStates, sessionTitle, agentName, sessionFolder, sessionPath } from "./lib/labels"
+export { sourceNames, connectorStates, sessionTitle, agentName, sessionFolder, sessionPath, sourceSessionId } from "./lib/labels"
 export { sourceAvailable, sourceObserved, sessionStatusLabel } from "./lib/availability"
 export {
   selectedSession,
@@ -16,6 +16,8 @@ export {
   matchesSessionQuery,
 } from "./lib/selectors"
 export { useSessionsAwaitingInput } from "./model/use-sessions-awaiting-input"
+export { groupByProject, PINNED_GROUP, type SessionGroup } from "./lib/projects/group-by-project"
+export { useCollapsedProjects } from "./model/projects/use-collapsed-projects"
 export { sessionStatusTone } from "./lib/status-tone"
 export { useProviderFilter } from "./model/use-provider-filter"
 export { SessionStatusDot } from "./ui/status-dot/status-dot"

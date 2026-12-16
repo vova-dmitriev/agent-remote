@@ -125,7 +125,7 @@ export function reduceSessionState(
 
     return {
       ...state,
-      snapshot: withLastMessageAt(state.snapshot, id, parsed.data.occurredAt),
+      snapshot: withLastMessageAt(state.snapshot, id, parsed.data.occurredAt, parsed.data.role),
       messages: { ...state.messages, [id]: kept },
       messageVersions: { ...state.messageVersions, [id]: versions },
     }

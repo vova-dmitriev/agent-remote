@@ -28,9 +28,9 @@ export function UsagePage({ deviceId, online, sessions, session, onBack }: Usage
         <Button data-testid={USAGE_PAGE_IDS.back} variant="ghost" size="icon" onClick={onBack} aria-label={t("accountsBack")}>
           <ArrowLeft />
         </Button>
-        <h1 className="flex-1 text-[22px] tracking-[-0.5px]">{t("usageTitle")}</h1>
+        <h1 className="flex-1 text-[24px]">{t("usageTitle")}</h1>
       </div>
-      <div className="flex flex-wrap gap-[6px]" role="group" aria-label={t("usageTitle")}>
+      <div className="flex flex-wrap gap-[8px]" role="group" aria-label={t("usageTitle")}>
         {USAGE_PERIODS.map((item) => (
           <Button
             key={item.period}

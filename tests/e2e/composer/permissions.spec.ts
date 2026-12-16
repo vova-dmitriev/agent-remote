@@ -46,7 +46,7 @@ test('permission countdown expiry disables both decisions before a refreshed sna
   await identity(page, '801', 'en');
   await page.goto('/');
   await byTestId(page, SESSION_CARD_IDS.root, { 'session-id': 'terminal-session' }).click();
-  await expect(page.getByTestId(PERMISSION_IDS.remaining)).toHaveText('0 s');
+  await expect(page.getByTestId(PERMISSION_IDS.remaining)).toHaveText('0:00');
   await expect(page.getByTestId(PERMISSION_IDS.allow)).toBeDisabled();
   await expect(page.getByTestId(PERMISSION_IDS.deny)).toBeDisabled();
   expect(delivered).toHaveLength(0);

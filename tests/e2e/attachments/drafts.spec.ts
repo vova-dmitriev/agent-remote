@@ -97,7 +97,7 @@ test('aborts transfers and revokes local image URLs on logout', async ({ page })
   );
 });
 
-test('accepts dropped files and pasted images without losing text input', async ({ page }) => {
+test('accepts dropped and pasted files without losing text input', async ({ page }) => {
   await openAttachments(page);
   await page.getByTestId(COMMAND_IDS.prompt).fill('Synthetic clipboard image');
 
@@ -110,6 +110,8 @@ test('accepts dropped files and pasted images without losing text input', async 
       }),
     );
 
+    transfer.items.add(new File(['Synthetic pasted notes'], 'synthetic-paste.txt', { type: 'text/plain' }));
+
     return transfer;
   });
 
@@ -121,6 +123,8 @@ test('accepts dropped files and pasted images without losing text input', async 
       clipboardData,
     );
 
+  await expect(page.getByTestId(UPLOAD_IDS.pending)).toHaveCount(2);
+
   const dataTransfer = await page.evaluateHandle(() => {
     const transfer = new DataTransfer();
 
@@ -130,7 +134,7 @@ test('accepts dropped files and pasted images without losing text input', async 
   });
 
   await page.getByTestId(COMMAND_IDS.root).dispatchEvent('drop', { dataTransfer });
-  await expect(page.getByTestId(UPLOAD_IDS.pending)).toHaveCount(2);
+  await expect(page.getByTestId(UPLOAD_IDS.pending)).toHaveCount(3);
   await expect(page.getByTestId(COMMAND_IDS.send)).toBeEnabled();
   await expect(page.getByTestId(COMMAND_IDS.prompt)).toHaveValue('Synthetic clipboard image');
 });

@@ -36,7 +36,7 @@ export function UsageReportView({ report, sessions, day, session, pickDay, pickS
       ) : null}
       <section className="grid gap-[10px] rounded-[12px] border border-border p-[14px]" data-testid={USAGE_PAGE_IDS.totals}>
         <div className="flex items-baseline justify-between gap-[12px]">
-          <strong className="text-[24px] tracking-[-0.5px] tabular-nums" data-testid={USAGE_PAGE_IDS.cost}>
+          <strong className="text-[24px] tabular-nums" data-testid={USAGE_PAGE_IDS.cost}>
             {cost ?? "—"}
           </strong>
           <span className="text-[12px] text-muted-foreground">{t("usageCost")}</span>
@@ -54,7 +54,7 @@ export function UsageReportView({ report, sessions, day, session, pickDay, pickS
         </dl>
       </section>
       {report.rateLimits.length ? (
-        <section className="grid gap-[14px] rounded-[12px] border border-border p-[14px] text-[12px]" data-testid={USAGE_PAGE_IDS.limits}>
+        <section className="grid gap-[16px] rounded-[12px] border border-border p-[14px] text-[12px]" data-testid={USAGE_PAGE_IDS.limits}>
           {AGENTS.map(({ provider, name }) => {
             const limits = providerLimits(report.rateLimits, provider)
 

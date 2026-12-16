@@ -4,6 +4,8 @@ export const SESSION_CREATE_IDS = {
   form: "session-create-form",
   submit: "session-create-submit",
   resume: "session-create-resume",
+  resumeSession: "session-resume",
+  resumeSessionError: "session-resume-error",
   profile: { root: "create-profile-field", trigger: "create-profile", panel: "create-profile-panel" },
   profileStatus: "create-profile-status",
   model: { root: "create-model-field", trigger: "create-model", panel: "create-model-panel" },
@@ -14,6 +16,23 @@ export const SESSION_CREATE_IDS = {
   provider: { root: "create-provider", trigger: "create-provider-trigger", panel: "create-provider-panel" },
   claude: "create-provider-claude",
   codex: "create-provider-codex",
-  project: { root: "create-project", trigger: "create-project-trigger", panel: "create-project-panel" },
+  project: {
+    root: "create-project",
+    trigger: "create-project-trigger",
+    panel: "create-project-panel",
+    search: "create-project-search",
+  },
   projectOption: "create-project-option",
+  ticket: {
+    root: "ticket-start",
+    submit: "ticket-start-submit",
+    error: "ticket-start-error",
+    provider: { root: "ticket-start-provider", trigger: "ticket-start-provider-trigger", panel: "ticket-start-provider-panel" },
+    project: {
+      root: "ticket-start-project",
+      trigger: "ticket-start-project-trigger",
+      panel: "ticket-start-project-panel",
+      search: "ticket-start-project-search",
+    },
+  },
 } as const

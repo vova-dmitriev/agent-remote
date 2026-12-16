@@ -6,6 +6,7 @@ import { activityEN } from "./activity"
 import { extensionEN } from "./extension"
 import { usageEN } from "./usage"
 import { rulesEN } from "./rules"
+import { jiraEN } from "./jira"
 import { attachmentsEN } from "./attachments"
 
 export const en = {
@@ -17,6 +18,7 @@ export const en = {
   ...sessionControlsEN,
   ...usageEN,
   ...rulesEN,
+  ...jiraEN,
   ...attachmentsEN,
   sessionOnline: "Session online",
   sessionOffline: "Session unavailable",
@@ -40,9 +42,10 @@ export const en = {
   loginRequired: "Sign in required",
   tagline: "YOUR AGENTS · ON ANY SCREEN",
   logout: "Sign out",
-  footer: "Your session and context stay on your Mac.",
+  footer: "Your session and context stay on your Mac",
   sessionsTitle: "Your sessions",
-  sessionsSubtitle: "Pick up where you left off.",
+  sessionsNoProject: "No project",
+  sessionsSubtitle: "Pick up where you left off",
   sessionPagesLoading: "Loading older sessions…",
   sessionPagesRetry: "Retry loading sessions",
   sessionPagesMore: "Scroll for older sessions",
@@ -62,8 +65,8 @@ export const en = {
   you: "You",
   emptyHistory: "Available messages from this session will appear here.",
   disconnectedHistory: "No cached messages. History will load when this session reconnects.",
-  signInTitle: "Work stays on your Mac.",
-  signInSubtitle: "You can be anywhere.",
+  signInTitle: "Work stays on your Mac",
+  signInSubtitle: "You can be anywhere",
   signInHint: "Open Agent Remote from the Telegram bot menu to sign in.",
   messageNavigation: "Message navigation",
   jumpToMessage: "Message {{number}}, {{author}}",
@@ -97,7 +100,7 @@ export const en = {
   revoke: "Revoke Mac access",
   nativePromptHint: "This session is connected for observation. To send messages, resume it through the Agent Remote terminal launcher.",
   composerLabel: "Message this session",
-  composerPlaceholder: "Continue working…",
+  composerPlaceholder: "Message",
   composerUnavailable: "Input unavailable",
   interrupt: "Interrupt",
   sessionActions: "Session actions",
@@ -111,7 +114,6 @@ export const en = {
   userInputExpired: "This question is no longer available. Check the session on your Mac.",
   userInputPending: "Answer the pending question before sending another message.",
   permissionTitle: "Allow {{tool}}?",
-  seconds: "{{count}} s",
   deny: "Deny",
   allowOnce: "Allow once",
   sourceCli: "Claude Code · Terminal",
@@ -145,7 +147,7 @@ export const en = {
   promptAccepted: "Waiting for confirmation…",
   promptUnknown: "Delivery unconfirmed · queue paused",
   promptFailed: "Not delivered · remove to continue",
-  promptStale: "Session changed · remove and send again",
+  promptStale: "Session changed · not sent yet",
   checkDelivery: "Check delivery",
   cancelQueuedPrompt: "Remove queued message",
   promptOutboxFull: "The message queue is full. Remove an unsent message before adding another.",

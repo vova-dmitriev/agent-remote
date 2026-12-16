@@ -3,7 +3,9 @@ import type { DeviceStatus, HistoryMessage, Session } from "@protocol"
 import type { Connection, HistoryStatus, HistoryDirection } from "@/shared/api"
 import type { RenameSessionController } from "@/features/rename-session"
 import type { RemoveSessionController } from "@/features/remove-session"
+import type { ReactNode } from "react"
 import type { SwitchModelController } from "@/features/switch-model"
+import type { SwitchModeController } from "@/features/switch-permission-mode"
 import type { CommandController } from "@/features/send-command"
 
 export interface SessionPageProps {
@@ -25,6 +27,8 @@ export interface SessionPageProps {
   remove?: RemoveSessionController
   /** Switches the session's model from its "…" menu; absent, the menu offers no models. */
   switchModel?: SwitchModelController
+  /** Switches a Claude session's permission mode from its composer chip; absent, the chip only shows it. */
+  switchMode?: SwitchModeController
   controller: CommandController
   /** Opens a subagent's read-only view; the caller passes it only where the session's source can read subagent transcripts. */
   onOpenSubagent?: ((agentId: string) => void) | undefined
@@ -34,6 +38,8 @@ export interface SessionPageProps {
   onOpenRules: (sessionId: string) => void
   /** Opens the Usage page with this session picked. */
   onOpenUsage?: ((sessionId: string) => void) | undefined
+  /** Continues a dead session's conversation in a new session. */
+  onResume?: ((session: Session, id: string) => Promise<unknown>) | undefined
 }
 
 export interface SessionNoticesProps {
@@ -52,6 +58,27 @@ export interface SessionMenuProps {
   onRemoved: () => void
   /** Opens the Usage page with this session picked. */
   onOpenUsage?: ((sessionId: string) => void) | undefined
+  onChooseModel: () => void
+}
+
+export interface SessionHeaderProps {
+  session: Session
+  state: SessionState
+  controller: CommandController
+  onBack: () => void
+  onOpenRules: (sessionId: string) => void
+  onOpenUsage?: ((sessionId: string) => void) | undefined
+  rename?: SessionPageProps["rename"] | undefined
+  remove?: SessionPageProps["remove"] | undefined
+  switchModel?: SessionPageProps["switchModel"] | undefined
+  observed: boolean
+  showBack: boolean
+  onSearch: (() => void) | undefined
+}
+
+export interface PinSessionItemProps {
+  pinned: boolean
+  onToggle: () => void
 }
 
 export interface CopySessionIdItemProps {
@@ -61,9 +88,18 @@ export interface CopySessionIdItemProps {
 }
 
 export interface SessionInputProps {
+  /** The mode, context and effort chips over the prompt. */
+  chips?: ReactNode
   tab: SessionTab
   session: Session
   controller: CommandController
   connection: Connection
   deviceStatus: DeviceStatus
+}
+
+export interface SessionChipsProps {
+  session: Session
+  state: SessionState
+  switchModel?: SwitchModelController | undefined
+  switchMode?: SwitchModeController | undefined
 }

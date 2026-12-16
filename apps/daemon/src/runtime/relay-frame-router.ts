@@ -10,6 +10,7 @@ import type { RuntimeProfileRelay } from '../profiles/runtime/router/relay.js';
 import type {
   ProjectSessionsPort,
   SessionModelPort,
+  SessionPermissionModePort,
   SessionNamesPort,
   SessionRemovalPort,
 } from '../domain/ports/session-names.js';
@@ -17,6 +18,7 @@ import { logDebug } from '../diagnostics/log.js';
 import { readSessionFile } from '../files/session-files.js';
 import type { AnalyticsPort } from '../analytics/collector.js';
 import type { RulesPort } from '../rules/service.js';
+import type { JiraService } from '../jira/service.js';
 import type { SessionSkillsService } from '../skills/service.js';
 import { SessionCatalogRouter } from './session-catalog-router.js';
 
@@ -32,10 +34,12 @@ export type RelayFrameRouterDeps = {
   names: SessionNamesPort;
   removal?: SessionRemovalPort | undefined;
   models?: SessionModelPort | undefined;
+  permissionModes?: SessionPermissionModePort | undefined;
   projects?: ProjectSessionsPort | undefined;
   /** Absent when the usage store could not open. */
   analytics?: AnalyticsPort | undefined;
   rules?: RulesPort | undefined;
+  jira?: Pick<JiraService, 'handle'> | undefined;
   skills: SessionSkillsService;
 };
 
@@ -103,6 +107,22 @@ export class RelayFrameRouter {
         : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
 
       relay.send({ type: FrameType.SessionModelResult, requestId: frame.requestId, reply });
+    } else if (frame.type === FrameType.SessionPermissionMode) {
+      // Like model switches, the relay sends these only for its owner's sessions on this device and waits for the answer.
+      const modes = this.deps.permissionModes;
+
+      const reply = modes
+        ? await modes.switch(frame.sessionId, frame.mode).then(
+            (mode) => ({ ok: true as const, mode }),
+            (error: unknown) => {
+              logDebug('runtime/relay-frame-router', error);
+
+              return { ok: false as const, code: codeOf(error) };
+            },
+          )
+        : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
+
+      relay.send({ type: FrameType.SessionPermissionModeResult, requestId: frame.requestId, reply });
     } else if (frame.type === FrameType.SessionCreate) {
       // The relay asks only its owner's device; the device starts sessions only in its listed projects.
       const projects = this.deps.projects;
@@ -155,6 +175,18 @@ export class RelayFrameRouter {
         : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
 
       relay.send({ type: FrameType.RulesResult, requestId: frame.requestId, reply });
+    } else if (frame.type === FrameType.JiraRequest) {
+      // The relay asks only its owner's device; the Jira credentials stay on this Mac.
+      const jira = this.deps.jira;
+
+      const reply = jira
+        ? await jira.handle(frame.request).then(
+            (result) => ({ ok: true as const, jira: result }),
+            (error: unknown) => ({ ok: false as const, code: codeOf(error) }),
+          )
+        : { ok: false as const, code: ErrorCode.CAPABILITY_UNAVAILABLE };
+
+      relay.send({ type: FrameType.JiraResult, requestId: frame.requestId, reply });
     } else if (frame.type === FrameType.Command) {
       const result = await dispatcher.dispatch(frame.command);
 

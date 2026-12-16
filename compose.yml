@@ -49,11 +49,23 @@ services:
       HOST: 0.0.0.0
       REMOTE_INPUT_ENABLED: ${REMOTE_INPUT_ENABLED:-0}
       REMOTE_PERMISSIONS_ENABLED: ${REMOTE_PERMISSIONS_ENABLED:-0}
+      WHISPER_URL: http://whisper:8080
     depends_on:
       redis:
         condition: service_healthy
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+  # Speech to text for the Mini App's voice input. The relay posts recordings here and stores none; no published port.
+  # linux/amd64 only. The first start downloads the multilingual `small` model into the `whisper_models` volume.
+  whisper:
+    image: ghcr.io/ggml-org/whisper.cpp:main@sha256:5a7c4d82e5101a4fbbb047139c11638854a6452d1f4363fe3dff64bb758add32
+    command:
+      - >-
+        [ -f /models/ggml-small.bin ] || ./models/download-ggml-model.sh small /models;
+        exec whisper-server --host 0.0.0.0 --port 8080 -m /models/ggml-small.bin --convert -l auto
+    volumes:
+      - whisper_models:/models
     restart: unless-stopped
   proxy:
     image: caddy:2-alpine
@@ -74,3 +86,4 @@ volumes:
   postgres:
   caddy_data:
   caddy_config:
+  whisper_models:

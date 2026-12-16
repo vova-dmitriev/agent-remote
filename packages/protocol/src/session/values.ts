@@ -115,3 +115,14 @@ export const SubagentStatus = {
 } as const;
 
 export type SubagentStatus = (typeof SubagentStatus)[keyof typeof SubagentStatus];
+
+/** A Claude session's permission mode as its hooks report it; Shift+Tab cycles through all but `bypassPermissions`. */
+export const PermissionMode = {
+  Default: 'default',
+  AcceptEdits: 'acceptEdits',
+  Plan: 'plan',
+  Auto: 'auto',
+  Bypass: 'bypassPermissions',
+} as const;
+
+export type PermissionMode = (typeof PermissionMode)[keyof typeof PermissionMode];

@@ -1,6 +1,7 @@
 import { UsageProvider } from '@protocol';
 import { expect, it } from 'vitest';
-import { claudeUsageRow } from '@daemon/analytics/parsers/claude-usage.js';
+import { claudeContext, claudeUsageRow } from '@daemon/analytics/parsers/claude-usage.js';
+import { ClaudeContextWindow } from '@daemon/domain/claude.js';
 import { codexUsage, type CodexFileState } from '@daemon/analytics/parsers/codex-usage.js';
 
 const assistant = (id: string, output: number, extra: Record<string, unknown> = {}) =>
@@ -159,4 +160,19 @@ it('keeps the thread of the first session_meta when a forked rollout names its s
 
 it('ignores a Codex token count before the file names its thread', () => {
   expect(codexUsage(tokens(100, 40), {})).toEqual({});
+});
+
+it('reads the context a Claude request filled from its input and cache tokens', () => {
+  const row = claudeUsageRow(assistant('msg-ctx', 5))!;
+
+  expect(claudeContext(row)).toEqual({ used: 140, window: ClaudeContextWindow.Standard });
+
+  expect(claudeContext({ ...row, model: 'claude-opus-5-5[1m]' })).toEqual({
+    used: 140,
+    window: ClaudeContextWindow.Extended,
+  });
+
+  expect(claudeContext({ ...row, input: ClaudeContextWindow.Standard + 1 }).window).toBe(
+    ClaudeContextWindow.Extended,
+  );
 });

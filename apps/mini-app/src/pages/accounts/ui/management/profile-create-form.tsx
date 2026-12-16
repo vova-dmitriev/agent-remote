@@ -22,7 +22,7 @@ export function ProfileCreateForm({ disabled, submit }: ProfileCreateFormProps) 
         void model.create()
       }}
     >
-      <h2 className="font-semibold">{t("accountsAdd")}</h2>
+      <h2 className="font-medium">{t("accountsAdd")}</h2>
       <label className={formLabelClass}>
         <span>{t("accountsProvider")}</span>
         <select

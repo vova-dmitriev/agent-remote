@@ -10,4 +10,6 @@ export interface AttachmentAccess {
     signal: AbortSignal,
     progress: (value: number) => void,
   ) => Promise<AttachmentDescriptor>
+  /** Speech to text for voice input; absent where the host has no recogniser (the desktop app). */
+  transcribe?: (audio: Blob, signal: AbortSignal) => Promise<string>
 }

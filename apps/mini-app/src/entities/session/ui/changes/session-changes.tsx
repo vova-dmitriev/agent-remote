@@ -17,7 +17,7 @@ export function SessionChanges({ changes, onOpen }: SessionChangesProps) {
       className="group/changes mt-1 mb-2 min-w-0 flex-[0_0_auto] rounded-[var(--radius)] border border-border bg-surface"
       data-testid={IDS.root}
     >
-      <summary className={cn(summaryClass, "items-center gap-2 px-[0.8rem] py-[0.65rem] font-semibold")} data-testid={IDS.toggle}>
+      <summary className={cn(summaryClass, "items-center gap-2 px-[0.8rem] py-[0.65rem] font-medium")} data-testid={IDS.toggle}>
         <GitCompareArrows size={16} aria-hidden="true" />
         <span>{t("changes")}</span>
         <ChevronDown className="flex-none text-muted-foreground group-open/changes:rotate-180" size={14} aria-hidden="true" />

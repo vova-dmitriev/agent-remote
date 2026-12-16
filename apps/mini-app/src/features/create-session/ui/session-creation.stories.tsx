@@ -73,6 +73,7 @@ export const ProfileLaunch: Story = {
   ...Open,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByTestId(SESSION_CREATE_IDS.toggle))
+    await choose(canvas.getByTestId(SESSION_CREATE_IDS.provider.trigger), SESSION_CREATE_IDS.codex, AgentProvider.Codex)
     await choose(canvas.getByTestId(SESSION_CREATE_IDS.profile.trigger), SESSION_CREATE_IDS.profileOption, profileData.profiles[0]!.id)
     await choose(canvas.getByTestId(SESSION_CREATE_IDS.model.trigger), SESSION_CREATE_IDS.modelOption, "gpt-synthetic")
     await choose(canvas.getByTestId(SESSION_CREATE_IDS.effort.trigger), SESSION_CREATE_IDS.effortOption, ReasoningEffort.High)

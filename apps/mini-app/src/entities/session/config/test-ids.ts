@@ -4,8 +4,10 @@ export const SESSION_CARD_IDS = {
   source: "session-card-source",
   model: "session-card-model",
   title: "session-card-title",
+  time: "session-card-time",
   status: "session-card-status",
   skeleton: "session-card-skeleton",
   statusDot: "session-status-dot",
   unread: "session-unread",
+  pinned: "session-pinned",
 } as const

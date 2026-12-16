@@ -11,7 +11,7 @@ export function RulesBadge({ count, onOpen }: RulesBadgeProps) {
   return (
     <Button
       variant="ghost"
-      className="h-[28px] flex-none gap-[4px] px-[6px] text-[11px] text-muted-foreground tabular-nums session:text-[10px]"
+      className="h-[28px] flex-none gap-[4px] px-[6px] text-[11px] text-muted-foreground tabular-nums session:text-[11px]"
       data-testid={RULES_BADGE_IDS.root}
       data-count={count}
       title={t("rulesBadge", { count })}

@@ -19,9 +19,19 @@ export const CodexItemType = {
 export type CodexItemType = (typeof CodexItemType)[keyof typeof CodexItemType];
 
 /** Rollout records the usage collector reads besides `session_meta` and `turn_context`. */
-export const CodexRolloutType = { EventMessage: 'event_msg' } as const;
+export const CodexRolloutType = { EventMessage: 'event_msg', ResponseItem: 'response_item' } as const;
 
-export const CodexEventType = { TokenCount: 'token_count' } as const;
+export const CodexEventType = {
+  TokenCount: 'token_count',
+  TaskStarted: 'task_started',
+  TaskComplete: 'task_complete',
+} as const;
+
+/** A rollout `response_item` that carries a chat message; its role tells the agent's from the user's. */
+export const CodexResponseMessage = { Type: 'message', AssistantRole: 'assistant' } as const;
+
+/** Why Codex ended a turn with an error, as a rollout's `task_complete` names it. */
+export const CodexErrorInfo = { UsageLimitExceeded: 'usage_limit_exceeded' } as const;
 
 /** JSON-RPC's invalid-request code: Codex answers it to resuming a thread that has no rollout yet. */
 export const JSON_RPC_INVALID_REQUEST = -32600;
@@ -37,6 +47,9 @@ export const CodexContentType = {
 
 export type CodexContentType = (typeof CodexContentType)[keyof typeof CodexContentType];
 
+/** Codex Desktop reads `text_elements` on every text input it keeps as turn params; without it the thread page crashes. */
+export const codexTextInput = (text: string) => ({ type: CodexContentType.Text, text, text_elements: [] });
+
 export const CodexTurnStatus = {
   InProgress: 'inProgress',
   Completed: 'completed',
@@ -49,7 +62,13 @@ export type CodexTurnStatus = (typeof CodexTurnStatus)[keyof typeof CodexTurnSta
 export const CodexRuntimeStatus = {
   Active: 'active',
   Idle: 'idle',
+  /** The last turn failed (a usage-limit stop, say); the thread still takes a new turn. */
+  SystemError: 'systemError',
 } as const;
+
+/** Whether a Codex thread waits for a new turn: idle, or after a failed one. */
+export const codexThreadWaits = (type: unknown) =>
+  type === CodexRuntimeStatus.Idle || type === CodexRuntimeStatus.SystemError;
 
 export type CodexRuntimeStatus = (typeof CodexRuntimeStatus)[keyof typeof CodexRuntimeStatus];
 

@@ -13,7 +13,7 @@ export function LimitDetails({ limits, agent, now }: LimitDetailsProps) {
 
   return (
     <div className="flex flex-col gap-[10px]">
-      <strong className="text-[13px] font-semibold">{t("rateLimitsOf", { agent })}</strong>
+      <strong className="text-[13px] font-medium">{t("rateLimitsOf", { agent })}</strong>
       {limits.map((limit) => {
         const length = windowLength(limit.windowMinutes)
         const percent = roundPercent(limit.usedPercent)
@@ -42,7 +42,7 @@ export function LimitDetails({ limits, agent, now }: LimitDetailsProps) {
       })}
       <span className="text-[11px] text-muted-foreground">{t("limitUpdated", { time: relativeTime(observedAt, language, now) })}</span>
       {now - observedAt > LIMIT_STALE_MS ? (
-        <span className="flex gap-[6px] text-[11px]" data-testid={RATE_LIMIT_IDS.stale}>
+        <span className="flex gap-[8px] text-[11px]" data-testid={RATE_LIMIT_IDS.stale}>
           <TriangleAlert className="mt-[1px] flex-none text-warning" aria-hidden="true" size={13} />
           {t("limitStale")}
         </span>

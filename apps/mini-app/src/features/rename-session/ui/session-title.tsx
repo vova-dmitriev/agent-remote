@@ -35,7 +35,7 @@ export function SessionTitle({ title, controller, disabled }: SessionTitleProps)
           aria-label={t("renameSession")}
         >
           <form className="grid gap-[10px]" onSubmit={(event) => void editor.submit(event)}>
-            <label className={cn(formLabelClass, "font-semibold")} htmlFor="session-title">
+            <label className={cn(formLabelClass, "font-medium")} htmlFor="session-title">
               {t("renameSession")}
             </label>
             <Input

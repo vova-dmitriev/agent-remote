@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "lucide-react"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "../button"
 import { MenuContent } from "./menu/menu-content"
-import { menuItemClass } from "./menu/menu-item-class"
+import { choiceTriggerClass, menuItemClass } from "./menu/menu-item-class"
 import type { ChoiceDropdownProps } from "./choice-dropdown.types"
 
 export function ChoiceDropdown<Value extends string>({
@@ -18,6 +18,8 @@ export function ChoiceDropdown<Value extends string>({
   compactChevron = false,
   className,
   labelClassName,
+  triggerClassName,
+  leading,
   disabled = false,
 }: ChoiceDropdownProps<Value>) {
   return (
@@ -27,20 +29,20 @@ export function ChoiceDropdown<Value extends string>({
           <Button
             type="button"
             variant="ghost"
-            className="h-[30px] gap-[6px] rounded-[10px] border border-border bg-surface px-[9px] py-0 has-[>svg]:px-[9px] text-[12px] font-medium text-foreground hover:bg-surface hover:text-foreground focus-visible:border-border data-[state=open]:border-primary dark:hover:bg-surface"
+            className={cn(choiceTriggerClass, triggerClassName)}
             aria-label={label + ": " + triggerLabel}
             title={label + ": " + triggerLabel}
             data-testid={ids.trigger}
             data-value={value}
             disabled={disabled}
           >
-            <Icon aria-hidden="true" size={15} />
+            {leading ?? <Icon aria-hidden="true" size={15} />}
             <span className={cn(compactIcon && "phone:hidden", labelClassName)}>{triggerLabel}</span>
             <ChevronDown aria-hidden="true" size={12} className={cn(compactChevron && "phone:hidden")} />
           </Button>
         </Menu.Trigger>
         <MenuContent data-testid={ids.panel}>
-          <Menu.Label className="px-[10px] pt-[5px] pb-[7px] text-[11px] font-medium text-muted-foreground">{label}</Menu.Label>
+          <Menu.Label className="px-[10px] pt-[4px] pb-[8px] text-[11px] font-medium text-muted-foreground">{label}</Menu.Label>
           <Menu.RadioGroup
             value={value}
             onValueChange={(next) => {

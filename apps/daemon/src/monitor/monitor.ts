@@ -54,6 +54,7 @@ import {
   type SubagentHistoryPage,
 } from '../domain/ports/monitor.js';
 import { UnreadMessages } from './unread-messages.js';
+import { OfferedImages } from '../files/offered-images.js';
 
 /** Hooks a subagent fires for its own work. With `agent_id` they describe that child, never the parent turn. */
 const SUBAGENT_ACTIVITY_HOOKS: readonly ClaudeHookEvent[] = [
@@ -72,8 +73,11 @@ interface Options {
   permissions: PermissionBroker;
   userInputs?: UserInputBroker;
   allowSessionCreation?: boolean;
+  /** The local images the agent names in its messages, which the app may open. */
+  images?: OfferedImages;
 }
 export class Monitor extends EventEmitter implements MonitorPort {
+  readonly images: OfferedImages;
   private sessions = new Map<string, Session>();
   private bindings = new Map<string, Binding>();
   private subagentHistoryReaders = new Map<
@@ -90,6 +94,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
   private rateLimits: RateLimit[] = [];
   private providerModels = new Map<AgentProvider, AgentModel[]>();
   private projects: string[] = [];
+  private jira: boolean | undefined;
   /** Sessions the owner pinned; kept in the store so a pin outlives restarts. */
   private pins: Set<string>;
   /** When the owner hid each session; a hidden session stays out of the lists until a newer message. */
@@ -99,6 +104,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
   selectedId: string | null = null;
   constructor(private options: Options) {
     super();
+    this.images = options.images ?? new OfferedImages();
     this.pins = this.options.store.pinnedSessions();
     this.hidden = this.options.store.hiddenSessions();
     this.unread = new UnreadMessages(this.options.store);
@@ -178,6 +184,15 @@ export class Monitor extends EventEmitter implements MonitorPort {
     const key = JSON.stringify(target);
     let session = [...this.sessions.values()].find((s) => JSON.stringify(s.target) === key);
 
+    // Another Claude run in this terminal (a nested `claude -p`) ends only itself, never the session bound here.
+    if (
+      session &&
+      hook.hook_event_name === ClaudeHookEvent.SessionEnd &&
+      session.claudeSessionId !== hook.session_id
+    ) {
+      return [];
+    }
+
     const started = hook.hook_event_name === ClaudeHookEvent.SessionStart;
     // A hook from a confirmed terminal proves which session runs there, like a SessionStart seen live.
     const terminal = options.verifiedTerminal === true;
@@ -233,6 +248,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
         ...(session?.title ? { title: session.title } : {}),
         ...(session?.model ? { model: session.model } : {}),
         ...(session?.lastMessageAt !== undefined ? { lastMessageAt: session.lastMessageAt } : {}),
+        ...(session?.lastMessageRole ? { lastMessageRole: session.lastMessageRole } : {}),
         ...(session?.subagents && session.claudeSessionId === hook.session_id
           ? { subagents: session.subagents }
           : {}),
@@ -261,6 +277,10 @@ export class Monitor extends EventEmitter implements MonitorPort {
 
       if (adapter instanceof SourceAdapter) {
         adapter.bind(binding);
+      }
+
+      if (started && managed) {
+        this.retireEarlier(session);
       }
     }
 
@@ -446,6 +466,37 @@ export class Monitor extends EventEmitter implements MonitorPort {
     this.persistNative(session);
     this.emit(RuntimeEvent.Snapshot);
   }
+  /**
+   * A restart continues the conversation in a new terminal: its earlier managed sessions end and leave the lists, and
+   * the new one keeps their pin. An ended record is not restored when its wrapper registers again.
+   * ponytail: the earlier Claude process keeps running; a hook from it updates the ended record again.
+   */
+  private retireEarlier(current: Session) {
+    for (const session of this.sessions.values()) {
+      const transport = this.options.adapters.get(session.target.connectorId)?.descriptor().transport;
+
+      if (
+        session.id === current.id ||
+        session.claudeSessionId !== current.claudeSessionId ||
+        session.status === SessionStatus.Ended ||
+        ![ConnectorTransport.Pty, ConnectorTransport.Cmux].some((value) => value === transport)
+      ) {
+        continue;
+      }
+
+      session.status = SessionStatus.Ended;
+      clearCurrentStep(session);
+      this.options.permissions.cancelSession(session.id, session.generation);
+      this.options.userInputs?.cancelSession(session.id, session.generation);
+      this.persistNative(session);
+
+      if (this.pins.delete(session.id)) {
+        this.options.store.setPinned(session.id, false);
+        this.pins.add(current.id);
+        this.options.store.setPinned(current.id, true);
+      }
+    }
+  }
   private persistNative(session: Session, transcriptPath?: string) {
     if (
       session.target.connectorId === ConnectorId.Native &&
@@ -564,15 +615,22 @@ export class Monitor extends EventEmitter implements MonitorPort {
     return hiddenAt === undefined || (session.lastMessageAt ?? 0) > hiddenAt;
   }
   /**
-   * The sessions the lists show and the device limit counts: every session but the hidden ones, and but a record
-   * restored from an earlier run whose conversation now runs live in another session (a terminal, cmux).
+   * The sessions the lists show and the device limit counts: every session but the hidden ones, but a record
+   * restored from an earlier run whose conversation now runs live in another session (a terminal, cmux), and but an
+   * ended session whose conversation was resumed in another one.
    */
   private visible() {
     const sessions = [...this.sessions.values()];
 
-    const live = new Set(
-      sessions
-        .filter((session) => session.binding === BindingState.Verified && session.claudeSessionId)
+    const verified = sessions.filter(
+      (session) => session.binding === BindingState.Verified && session.claudeSessionId,
+    );
+
+    const live = new Set(verified.map((session) => session.claudeSessionId));
+
+    const running = new Set(
+      verified
+        .filter((session) => session.status !== SessionStatus.Ended)
         .map((session) => session.claudeSessionId),
     );
 
@@ -583,7 +641,8 @@ export class Monitor extends EventEmitter implements MonitorPort {
           this.restored.has(session.id) &&
           session.binding === BindingState.Unverified &&
           live.has(session.claudeSessionId)
-        ),
+        ) &&
+        !(session.status === SessionStatus.Ended && running.has(session.claudeSessionId)),
     );
   }
   /** Hides a listed session from the lists until its next message; returns whether it changed. */
@@ -732,6 +791,15 @@ export class Monitor extends EventEmitter implements MonitorPort {
     this.emit(RuntimeEvent.Snapshot);
   }
   /** The agents' plan limits, for the session header. */
+  /** Whether this Mac reads the owner's Jira board; unset on a Mac that was never configured for one. */
+  setJira(configured: boolean) {
+    if (this.jira === configured) {
+      return;
+    }
+
+    this.jira = configured;
+    this.emit(RuntimeEvent.Snapshot);
+  }
   /** The projects an owner can start a session in without one there yet (a shared machine's projects root). */
   setProjects(paths: string[]) {
     if (JSON.stringify(this.projects) === JSON.stringify(paths)) {
@@ -780,6 +848,31 @@ export class Monitor extends EventEmitter implements MonitorPort {
     }
 
     session.usage = usage;
+    this.emit(RuntimeEvent.Snapshot);
+  }
+  setPermissionMode(id: string, mode: string) {
+    const session = this.sessions.get(id);
+
+    if (!session || session.permissionMode === mode) {
+      return;
+    }
+
+    session.permissionMode = mode;
+    this.emit(RuntimeEvent.Snapshot);
+  }
+  setSessionEffort(id: string, effort: Session['effort']) {
+    const session = this.sessions.get(id);
+
+    if (!session || session.effort === effort) {
+      return;
+    }
+
+    if (effort) {
+      session.effort = effort;
+    } else {
+      delete session.effort;
+    }
+
     this.emit(RuntimeEvent.Snapshot);
   }
   setSubagents(id: string, agents: Session['subagents']) {
@@ -984,6 +1077,12 @@ export class Monitor extends EventEmitter implements MonitorPort {
     if (session && message?.success) {
       const shown = this.shown(session);
 
+      this.images.offer(session.id, message.data);
+
+      if (message.data.occurredAt >= (session.lastMessageAt ?? 0)) {
+        session.lastMessageRole = message.data.role;
+      }
+
       session.lastMessageAt = Math.max(session.lastMessageAt ?? 0, message.data.occurredAt);
       this.persistNative(session);
       returned = !shown && this.shown(session);
@@ -1081,6 +1180,7 @@ export class Monitor extends EventEmitter implements MonitorPort {
           ? { models: [...this.providerModels].map(([provider, models]) => ({ provider, models })) }
           : {}),
         ...(this.projects.length ? { projects: this.projects } : {}),
+        ...(this.jira === undefined ? {} : { jira: this.jira }),
       }),
     );
   }

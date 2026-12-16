@@ -22,7 +22,7 @@ export function RateLimits({ limits, agent, now: fixed }: RateLimitsProps) {
         <Popover.Trigger asChild>
           <Button
             variant="ghost"
-            className="h-[28px] gap-[8px] px-[6px] text-[11px] font-normal whitespace-nowrap tabular-nums session:text-[10px]"
+            className="h-[28px] gap-[8px] px-[6px] text-[11px] font-normal whitespace-nowrap tabular-nums session:text-[11px]"
             data-testid={RATE_LIMIT_IDS.trigger}
             title={t("rateLimits")}
           >

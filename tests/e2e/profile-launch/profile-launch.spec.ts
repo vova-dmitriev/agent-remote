@@ -44,6 +44,7 @@ test('sends the explicitly selected account, model and effort once without falli
     await identity(page, '801', 'en');
     await page.goto('/');
     await page.getByTestId(SESSION_CREATE_IDS.toggle).click();
+    await choose(page, SESSION_CREATE_IDS.provider.trigger, SESSION_CREATE_IDS.codex, AgentProvider.Codex);
     await expect(page.getByTestId(SESSION_CREATE_IDS.profile.trigger)).toHaveAttribute('data-value', '');
     await choose(page, SESSION_CREATE_IDS.profile.trigger, SESSION_CREATE_IDS.profileOption, second.id);
     await expect(page.getByTestId(SESSION_CREATE_IDS.profileStatus)).toContainText('Synthetic account B');

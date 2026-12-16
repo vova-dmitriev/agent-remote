@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { ConnectionStatus } from "@protocol"
-import { PROMPT_RECEIPT_POLL_MS, PromptStatus, useSessionStore, useSessionStoreApi } from "@/entities/session"
+import { ConnectionStatus, DeviceStatus, ErrorCode } from "@protocol"
+import { PROMPT_RECEIPT_POLL_MS, PromptStatus, canQueuePrompt, useSessionStore, useSessionStoreApi } from "@/entities/session"
 import { PromptDeliveryMode } from "@/features/send-command/config/values"
 import { ManagedQueue } from "../persistence/managed-queue"
 import { PromptDispatcher } from "./dispatcher"
@@ -52,6 +52,35 @@ export function usePromptOutbox(sessionId: string | undefined) {
     sendNow: (id: string) => {
       if (client?.persistence) report(managed.sendNow(id))
       else void dispatcher.sendNow(id)
+    },
+    /**
+     * Queues a prompt the session left behind (it restarted: a new generation) again, for the session as it runs now,
+     * and drops the stale one. A new command id, since the old one was bound to the previous generation.
+     */
+    resend: (id: string) => {
+      const state = store.getState()
+      const item = state.outbox.find((entry) => entry.command.commandId === id)
+      const source = state.session.snapshot?.sessions.find((entry) => entry.id === item?.command.sessionId)
+      const lease = state.runtime.current()
+      const snapshot = state.session.snapshot
+
+      if (!item || item.status !== PromptStatus.Stale || !source || !lease || !snapshot) return
+      if (!canQueuePrompt(state.session.connection, snapshot.deviceStatus ?? DeviceStatus.Offline, source)) return
+
+      const intent = {
+        command: { ...item.command, commandId: crypto.randomUUID(), target: source.target, generation: source.generation },
+        streamId: snapshot.cursor.streamId,
+        runtimeEpoch: lease.epoch,
+        files: item.files,
+      }
+
+      report(
+        (client?.persistence ? managed.enqueue(intent) : Promise.resolve(state.enqueuePrompt(intent))).then((queued) => {
+          if (!queued) throw new Error(ErrorCode.PROMPT_OUTBOX_FULL)
+
+          return client?.persistence ? managed.cancel(id) : state.cancelPrompt(id)
+        }),
+      )
     },
     canSendNow: (id: string) => (client?.persistence ? managed.canSendNow(id) : dispatcher.canSendNow(id)),
     retry: (id: string) => {

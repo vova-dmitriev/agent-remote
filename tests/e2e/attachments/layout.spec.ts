@@ -83,9 +83,8 @@ test('keeps the paperclip inside the input and adds a row only for pending attac
   expect(pending!.y + pending!.height).toBeLessThanOrEqual(filledPrompt!.y);
   expect(filledSelect!.y).toBeGreaterThanOrEqual(filledPrompt!.y);
 
-  expect(await prompt.evaluate((node) => parseFloat(getComputedStyle(node).paddingLeft))).toBeGreaterThan(
-    emptySelect!.width,
-  );
+  // The text starts after the "+", never under it.
+  expect(filledSelect!.x + filledSelect!.width).toBeLessThanOrEqual((await prompt.boundingBox())!.x);
 
   await page.getByTestId(UPLOAD_IDS.remove).first().click();
   await page.getByTestId(UPLOAD_IDS.remove).click();

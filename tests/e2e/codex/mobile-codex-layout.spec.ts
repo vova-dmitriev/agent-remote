@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { Language, ThemePreference } from '@protocol';
 import { test, publishMessages } from '../support/relay/relay-fixture.js';
 import { identity } from '../support/relay/identity.js';
 import { byTestId } from '../support/ui/testid.js';
@@ -87,7 +88,7 @@ for (const language of ['en', 'ru'] as const) {
   });
 }
 
-test('dark mobile conversation preserves a neutral user bubble and readable text', async ({ page }) => {
+test('dark mobile conversation keeps the owner\'s bubble apart from the answer and the text readable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await identity(page, '801', 'en');
 
@@ -104,8 +105,12 @@ test('dark mobile conversation preserves a neutral user bubble and readable text
     'chat-session',
   );
 
+  // The app applies the saved theme once preferences load, so the dark theme comes from there.
+  await page.route('**/preferences', (route) => route.request().method() === 'GET'
+    ? route.fulfill({ json: { language: Language.En, theme: ThemePreference.Dark } })
+    : route.continue());
+
   await page.goto('/');
-  await page.evaluate(() => document.documentElement.classList.add('dark'));
   await byTestId(page, SESSION_CARD_IDS.root, { 'session-id': 'chat-session' }).click();
   const user = byTestId(page, SESSION_FEED_IDS.message, { 'message-id': 'dark-user' });
   const answer = byTestId(page, SESSION_FEED_IDS.message, { 'message-id': 'dark-answer' });
@@ -113,12 +118,15 @@ test('dark mobile conversation preserves a neutral user bubble and readable text
   await expect(user).toBeVisible();
   await expect(answer).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-  const colors = await user.evaluate((element) => ({
+  const style = (element: Element) => ({
     background: getComputedStyle(element).backgroundColor,
     color: getComputedStyle(element).color,
-  }));
+  });
 
-  expect(colors.background).toBe('rgb(32, 36, 43)');
+  const colors = await user.evaluate(style);
+
+  // The two roles' cards differ, and the text keeps the dark theme's foreground.
+  expect(colors.background).not.toBe((await answer.evaluate(style)).background);
   expect(colors.color).toBe('rgb(232, 237, 244)');
   await page.screenshot({ path: 'artifacts/mobile-codex-chat-dark.png' });
 });

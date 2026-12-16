@@ -42,7 +42,7 @@ export function SubagentView({ session, agentId, available, messages, status, er
           <ArrowLeft aria-hidden="true" size={20} />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="mb-[2px] truncate text-[18px] session:text-[16px]" data-testid={SUBAGENT_VIEW_IDS.title}>
+          <h1 className="mb-[2px] truncate text-[20px] session:text-[16px]" data-testid={SUBAGENT_VIEW_IDS.title}>
             {agent?.name ?? agent?.type ?? agentId}
           </h1>
           <p className={sourceTextClass}>
@@ -55,7 +55,7 @@ export function SubagentView({ session, agentId, available, messages, status, er
         <SessionAvailability available={available} />
       </div>
       <p
-        className="mt-[6px] mb-[8px] truncate border-b border-border pb-[6px] text-[11px] text-muted-foreground session:flex-none session:short:hidden"
+        className="mt-[8px] mb-[8px] truncate border-b border-border pb-[6px] text-[11px] text-muted-foreground session:flex-none session:short:hidden"
         data-testid={SUBAGENT_VIEW_IDS.task}
       >
         {agent?.task ?? agent?.description ?? t("subagentReadOnly")}

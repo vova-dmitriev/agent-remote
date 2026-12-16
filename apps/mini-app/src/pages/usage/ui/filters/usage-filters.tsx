@@ -16,7 +16,7 @@ export function UsageFilters({ session, day, onClearSession, onClearDay }: Usage
   if (!chips.length) return null
 
   return (
-    <div className="flex flex-wrap gap-[6px]">
+    <div className="flex flex-wrap gap-[8px]">
       {chips.map((chip) => (
         <span
           key={chip.key}

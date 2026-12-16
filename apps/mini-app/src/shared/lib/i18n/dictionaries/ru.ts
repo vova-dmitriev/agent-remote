@@ -6,6 +6,7 @@ import { activityRU } from "./activity"
 import { extensionRU } from "./extension"
 import { usageRU } from "./usage"
 import { rulesRU } from "./rules"
+import { jiraRU } from "./jira"
 import { attachmentsRU } from "./attachments"
 import type { Dictionary } from "../types"
 
@@ -18,6 +19,7 @@ export const ru = {
   ...sessionControlsRU,
   ...usageRU,
   ...rulesRU,
+  ...jiraRU,
   ...attachmentsRU,
   sessionOnline: "Сессия онлайн",
   sessionOffline: "Сессия недоступна",
@@ -41,9 +43,10 @@ export const ru = {
   loginRequired: "Нужен вход",
   tagline: "ТВОИ АГЕНТЫ · С ЛЮБОГО ЭКРАНА",
   logout: "Выйти",
-  footer: "Сессия и контекст остаются на твоём Mac.",
+  footer: "Сессия и контекст остаются на твоём Mac",
   sessionsTitle: "Твои сессии",
-  sessionsSubtitle: "Продолжай с того места, где остановился.",
+  sessionsNoProject: "Без проекта",
+  sessionsSubtitle: "Продолжай с того места, где остановился",
   sessionPagesLoading: "Загружаем старые сессии…",
   sessionPagesRetry: "Повторить загрузку сессий",
   sessionPagesMore: "Прокрути, чтобы увидеть старые сессии",
@@ -63,8 +66,8 @@ export const ru = {
   you: "Ты",
   emptyHistory: "Здесь появятся доступные сообщения этой сессии.",
   disconnectedHistory: "Нет сохранённых сообщений. История загрузится после восстановления подключения к сессии.",
-  signInTitle: "Работа остаётся на Mac.",
-  signInSubtitle: "Ты можешь быть где угодно.",
+  signInTitle: "Работа остаётся на Mac",
+  signInSubtitle: "Ты можешь быть где угодно",
   signInHint: "Открой Agent Remote из меню Telegram-бота, чтобы войти в свой аккаунт.",
   messageNavigation: "Переход к сообщениям",
   jumpToMessage: "Сообщение {{number}}, {{author}}",
@@ -97,7 +100,7 @@ export const ru = {
   revoke: "Отозвать доступ к Mac",
   nativePromptHint: "Эта сессия подключена для наблюдения. Для отправки сообщений возобнови её через терминал Agent Remote.",
   composerLabel: "Сообщение в эту сессию",
-  composerPlaceholder: "Продолжить работу…",
+  composerPlaceholder: "Сообщение",
   composerUnavailable: "Ввод недоступен",
   interrupt: "Прервать",
   sessionActions: "Действия сессии",
@@ -111,7 +114,6 @@ export const ru = {
   userInputExpired: "Этот вопрос больше недоступен. Проверьте сессию на Mac.",
   userInputPending: "Ответьте на текущий вопрос перед отправкой нового сообщения.",
   permissionTitle: "Разрешить {{tool}}?",
-  seconds: "{{count}} с",
   deny: "Отклонить",
   allowOnce: "Разрешить один раз",
   sourceCli: "Claude Code · Терминал",
@@ -144,7 +146,7 @@ export const ru = {
   promptAccepted: "Ожидание подтверждения…",
   promptUnknown: "Доставка не подтверждена · очередь приостановлена",
   promptFailed: "Не доставлено · удали, чтобы продолжить",
-  promptStale: "Сессия изменилась · удали и отправь заново",
+  promptStale: "Сессия изменилась · ещё не отправлено",
   checkDelivery: "Проверить доставку",
   cancelQueuedPrompt: "Удалить сообщение из очереди",
   promptOutboxFull: "Очередь заполнена. Удали неотправленное сообщение, прежде чем добавлять новое.",

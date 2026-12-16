@@ -4,7 +4,7 @@ import { ProviderFilterValue } from "@/entities/session"
 import { useTranslation } from "@/shared/lib/hooks"
 import { feedbackText } from "@/shared/lib/i18n"
 import { Button } from "@/shared/ui/button"
-import { ChoiceDropdown } from "@/shared/ui/dropdown"
+import { ChoiceDropdown, SearchChoice } from "@/shared/ui/dropdown"
 import { Input } from "@/shared/ui/input"
 import { chipFieldClass, chipLabelClass } from "../config/chip-classes"
 import { SESSION_CREATE_IDS } from "../config/test-ids"
@@ -59,13 +59,14 @@ export function SessionCreationForm({
           { value: AgentProvider.Codex, label: "Codex", testId: SESSION_CREATE_IDS.codex },
         ]}
       />
-      <ChoiceDropdown
+      <SearchChoice
         value={model.projectValue}
         onChange={model.setProjectId}
         label={t("sessionProject")}
         triggerLabel={model.projectLabel}
         icon={Folder}
         ids={SESSION_CREATE_IDS.project}
+        searchLabel={t("sessionProjectSearch")}
         className={chipFieldClass}
         labelClassName={chipLabelClass}
         options={model.projectOptions.map((option) => ({ ...option, testId: SESSION_CREATE_IDS.projectOption }))}

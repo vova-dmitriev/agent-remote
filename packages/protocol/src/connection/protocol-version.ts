@@ -14,7 +14,7 @@
  * `protocolVersion`, so such relays must be upgraded before daemons that send it (see docs/desktop.md).
  * The relay strips unknown `Auth` fields from now on, so a later field never repeats that.
  */
-export const RELAY_PROTOCOL = { Current: 17, MinimumSupported: 1 } as const;
+export const RELAY_PROTOCOL = { Current: 20, MinimumSupported: 1 } as const;
 
 /** The first version that carries each later frame change; gate on the negotiated version. */
 export const RelayProtocolFeature = {
@@ -52,6 +52,11 @@ export const RelayProtocolFeature = {
   TerminalInput: 16,
   /** Session `unread` on the snapshot and the relay's `SessionRead` frame: the owner's read marks. */
   SessionUnread: 17,
+  /** Session `effort`, the `shift_tab` terminal key and the relay's `SessionPermissionMode` frame. */
+  SessionControls: 18,
+  // 19 is taken by localhost preview's port ownership checks (codex/localhost-preview), already running on a lane.
+  /** The relay's `JiraRequest` / device's `JiraResult`, snapshot `jira`, and a project session's `title` and `prompt`. */
+  Jira: 20,
 } as const;
 
 /** The version of a daemon that sends no `protocolVersion`. */

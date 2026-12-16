@@ -1,17 +1,9 @@
 import { memo } from "react"
 import { useTranslation } from "@/shared/lib/hooks"
 import { cn } from "@/shared/lib/utils"
-import {
-  SessionStatusTone,
-  UnreadBadge,
-  sessionFolder,
-  sessionPath,
-  sessionRecency,
-  sessionStatusLabel,
-  sessionStatusTone,
-} from "@/entities/session"
+import { SessionStatusTone, UnreadBadge, sessionPath, sessionRecency, sessionStatusLabel, sessionStatusTone } from "@/entities/session"
 import { SESSION_SIDEBAR_IDS } from "@/widgets/session-sidebar/config/test-ids"
-import { relativeTime } from "@/widgets/session-sidebar/lib/sidebar-format"
+import { relativeTime } from "@/shared/lib/time"
 import { rowTitle } from "@/widgets/session-sidebar/lib/sidebar-search"
 import { rowDomId } from "@/widgets/session-sidebar/lib/row-dom-id"
 import { ProviderIcon } from "./provider-icon"
@@ -27,12 +19,12 @@ export const SidebarRow = memo(function SidebarRow({
   awaitingInput,
   query,
   now,
+  project,
   onOpen,
   onTogglePin,
 }: SidebarRowProps) {
   const { t, language } = useTranslation()
   const unavailable = sessionStatusTone(session, awaitingInput) === SessionStatusTone.Unavailable
-  const project = sessionFolder(session)
   const title = rowTitle(session) ?? t("selectedChat")
   // The open session is being read: its count clears with the device's next snapshot, so it never shows here.
   const unread = active ? undefined : session.unread
@@ -64,7 +56,7 @@ export const SidebarRow = memo(function SidebarRow({
             title={title}
             className={cn(
               "min-w-0 flex-1 truncate text-[13px] leading-5",
-              active || unread ? "font-semibold" : "font-medium",
+              active || unread ? "font-medium" : "font-medium",
               unavailable && "text-muted-foreground",
             )}
           >
@@ -75,7 +67,7 @@ export const SidebarRow = memo(function SidebarRow({
           </span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-[11.5px] leading-4 text-muted-foreground" title={sessionPath(session) ?? undefined}>
+          <span className="min-w-0 flex-1 truncate text-[12px] leading-4 text-muted-foreground" title={sessionPath(session) ?? undefined}>
             {project ? (
               <>
                 <HighlightMatch text={project} query={query} />

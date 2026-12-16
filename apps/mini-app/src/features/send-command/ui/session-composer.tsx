@@ -10,8 +10,11 @@ import { useSlashSkills } from "../model/slash/use-slash-skills"
 import { PromptQueue } from "./outbox/prompt-queue"
 import { ComposerPrompt } from "./composer/prompt"
 import { ComposerHints } from "./composer/hints"
+import { ChipsRow } from "./composer/chips-row"
+import { VoiceButton } from "./voice/voice-button"
+import { appendTranscript } from "../lib/voice"
 
-export function SessionComposer({ controller, session, connection, deviceStatus }: SessionComposerProps) {
+export function SessionComposer({ controller, session, connection, deviceStatus, chips }: SessionComposerProps) {
   const { t } = useTranslation()
   const prompt = useDraftText(controller.drafts, session.id)
   const state = composerState(controller, prompt, session, connection, deviceStatus)
@@ -20,16 +23,31 @@ export function SessionComposer({ controller, session, connection, deviceStatus 
 
   return (
     <form
-      className="relative z-20 border-t border-border pt-[4px] session:flex-none session:border-t-0 session:pt-[8px] session:short:pt-[5px]"
+      className="relative z-20 border-t border-border pt-[4px] session:flex-none session:border-t-0 session:pt-[8px] session:short:pt-[4px]"
       data-testid={COMMAND_IDS.root}
       onSubmit={controller.submit}
       {...attachmentEvents}
     >
       <PromptQueue queue={controller.outbox} />
+      <ChipsRow onCommands={state.promptDisabled ? undefined : slash.openCommands}>{chips}</ChipsRow>
       <Label className={labelClass} htmlFor="prompt" data-testid={COMMAND_IDS.label}>
         {t("composerLabel")}
       </Label>
-      <ComposerPrompt controller={controller} session={session} state={state} prompt={prompt} slash={slash} t={t} />
+      <ComposerPrompt
+        controller={controller}
+        session={session}
+        state={state}
+        prompt={prompt}
+        slash={slash}
+        t={t}
+        voice={
+          <VoiceButton
+            key={session.id}
+            onText={(text) => controller.setPrompt(appendTranscript(controller.drafts.get(session.id), text))}
+            disabled={state.promptDisabled}
+          />
+        }
+      />
       <ComposerHints controller={controller} session={session} connection={connection} deviceStatus={deviceStatus} state={state} t={t} />
     </form>
   )

@@ -17,7 +17,17 @@ export const executionCapabilitiesSchema = z.strictObject({
 });
 
 /** A model a sign-in offers, with the reasoning efforts it takes. */
-export const agentModelSchema = z.strictObject({ id, efforts: z.array(z.enum(ReasoningEffort)).max(8) });
+/** A model id or alias; Claude Code's `[1m]` suffix asks for the long context window. */
+const modelId = z
+  .string()
+  .min(1)
+  .max(512)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]*(\[1m\])?$/);
+
+export const agentModelSchema = z.strictObject({
+  id: modelId,
+  efforts: z.array(z.enum(ReasoningEffort)).max(8),
+});
 export type AgentModel = z.infer<typeof agentModelSchema>;
 
 /** The models the device's own sign-in of an agent offers, for new sessions and for switching a session's model. */
@@ -28,7 +38,10 @@ export const providerModelsSchema = z.strictObject({
 export type ProviderModels = z.infer<typeof providerModelsSchema>;
 
 /** A model, and optionally its reasoning effort, the owner picks for a session on the device's own sign-in. */
-export const modelChoiceSchema = z.strictObject({ model: id, effort: z.enum(ReasoningEffort).optional() });
+export const modelChoiceSchema = z.strictObject({
+  model: modelId,
+  effort: z.enum(ReasoningEffort).optional(),
+});
 export type ModelChoice = z.infer<typeof modelChoiceSchema>;
 
 export const executionProfileSummarySchema = z

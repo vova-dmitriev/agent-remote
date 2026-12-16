@@ -18,7 +18,7 @@ export function PreviewBody({ message, agent }: PreviewBodyProps) {
   return (
     <>
       <div className="mb-[4px] flex items-baseline justify-between gap-[12px] text-[12px]">
-        <strong className="text-primary" data-testid={SESSION_FEED_IDS.previewAuthor}>
+        <strong className="text-foreground" data-testid={SESSION_FEED_IDS.previewAuthor}>
           {message.role === MessageRole.User ? t("you") : agent}
         </strong>
         {!Number.isNaN(date.getTime()) ? (

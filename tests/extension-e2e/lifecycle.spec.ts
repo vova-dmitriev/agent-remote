@@ -97,6 +97,8 @@ test('recovers after real MV3 worker termination without replaying a delivered p
   await new Promise(setImmediate);
   extension.status(SessionStatus.Idle);
   await page.getByTestId(COMMAND_IDS.prompt).fill('After worker restart');
+  // A focused prompt stays editable through the outage, so only Send shows that the worker is back.
+  await expect(page.getByTestId(COMMAND_IDS.send)).toBeEnabled({ timeout: 15000 });
   await page.getByTestId(COMMAND_IDS.prompt).press('Enter');
 
   await expect

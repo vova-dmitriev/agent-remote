@@ -22,4 +22,6 @@ export interface SessionFeedProps {
   onHistoryAround?: ((id: string, cursor?: string) => Promise<boolean>) | undefined
   /** A message to go to from outside the feed (a search match); `at` makes picking the same one again count. */
   focus?: { id: string; cursor?: string | undefined; at: number } | null | undefined
+  /** Quotes a message into the composer. */
+  onReply?: ((message: HistoryMessage) => void) | undefined
 }

@@ -6,8 +6,8 @@ import type { ConfirmDialogProps } from "./confirm-dialog.types"
 export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, onConfirm, onCancel, testIds }: ConfirmDialogProps) {
   return (
     <Modal open={open} title={title} onClose={onCancel} testId={testIds.root}>
-      <p className="mt-[6px] text-[13px] leading-[19px] text-muted-foreground">{description}</p>
-      <div className="mt-[18px] flex justify-end gap-[8px]">
+      <p className="mt-[8px] text-[13px] leading-[19px] text-muted-foreground">{description}</p>
+      <div className="mt-[20px] flex justify-end gap-[8px]">
         <Button type="button" variant="ghost" autoFocus data-testid={testIds.cancel} onClick={onCancel}>
           {cancelLabel}
         </Button>

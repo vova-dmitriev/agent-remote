@@ -18,8 +18,11 @@ import type {
   AnalyticsReport,
   RulesReply,
   RulesRequest,
+  JiraReply,
+  JiraRequest,
   SessionRemoval,
   ModelChoice,
+  PermissionMode,
   SessionSkills,
   ProviderFilterValue,
   Session,
@@ -45,6 +48,8 @@ export interface ApplicationOperations {
   removeSession(sessionId: string, generation: string, mode: SessionRemoval): Promise<unknown>
   /** Switches a session to another model on its device; its next turn uses it. */
   switchSessionModel(sessionId: string, generation: string, choice: ModelChoice): Promise<unknown>
+  /** Switches a Claude session's permission mode on its device; absent where the host cannot (the desktop app). */
+  switchPermissionMode?(sessionId: string, generation: string, mode: PermissionMode): Promise<unknown>
   /** Starts a session in one of the device's projects (a shared VM's projects root); resolves with its id. */
   createProjectSession(deviceId: string, session: ProjectSession): Promise<{ sessionId: string }>
   /** The text of a file the session changed, read on its device. */
@@ -53,6 +58,8 @@ export interface ApplicationOperations {
   usageReport(deviceId: string, query: AnalyticsQuery): Promise<AnalyticsReport>
   /** Lists or changes the owner's rules for agents' commands, kept on the device. */
   rules(deviceId: string, request: RulesRequest): Promise<RulesReply>
+  /** The owner's Jira board, a ticket or an attachment, read by the device; absent where the host has no relay. */
+  jira?(deviceId: string, request: JiraRequest): Promise<JiraReply>
   claimDevice(code: string): Promise<unknown>
   revokeDevice(deviceId: string): Promise<unknown>
   getReadingPosition(sessionId: string): Promise<ReadingPositionResponse>

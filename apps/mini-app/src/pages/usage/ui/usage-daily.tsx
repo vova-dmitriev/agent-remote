@@ -21,12 +21,12 @@ export function UsageDaily({ days, picked, onPick }: UsageDailyProps) {
   return (
     <section className="grid gap-[8px]" data-testid={USAGE_PAGE_IDS.daily}>
       <div className="flex items-baseline justify-between gap-[12px]">
-        <h2 className="text-[13px] font-semibold text-muted-foreground">{t("usageDaily")}</h2>
+        <h2 className="text-[13px] font-medium text-muted-foreground">{t("usageDaily")}</h2>
         <span className="truncate text-[12px] text-muted-foreground tabular-nums" data-testid={USAGE_PAGE_IDS.dayDetail}>
           {pickedDay ? summary(pickedDay) : t("usageDailyHint")}
         </span>
       </div>
-      <div className="flex h-[96px] items-end gap-[3px]">
+      <div className="flex h-[96px] items-end gap-[4px]">
         {days.map((day) => (
           <button
             key={day.day}

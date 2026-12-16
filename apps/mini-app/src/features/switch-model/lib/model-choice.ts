@@ -9,7 +9,7 @@ export function modelChoice(session: Session, models: readonly AgentModel[], con
   const chosen = controller.chosen(session.id)
   const current = chosen?.model ?? session.model ?? ""
   const model = models.find((entry) => entry.id === current)
-  const effort: ReasoningEffort | "" = chosen?.model === current ? (chosen.effort ?? "") : ""
+  const effort: ReasoningEffort | "" = chosen?.model === current ? (chosen.effort ?? "") : (session.effort ?? "")
   const ids = current !== "" && !model ? [current, ...models.map((entry) => entry.id)] : models.map((entry) => entry.id)
 
   return { current, model, effort, ids }

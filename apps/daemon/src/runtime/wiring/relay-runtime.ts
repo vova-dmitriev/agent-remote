@@ -14,7 +14,9 @@ import type {
 } from '../../domain/ports/session-names.js';
 import type { AnalyticsPort } from '../../analytics/collector.js';
 import type { RulesPort } from '../../rules/service.js';
+import type { JiraService } from '../../jira/service.js';
 import { SessionSkillsService } from '../../skills/service.js';
+import { SessionPermissionModeSwitch } from '../../sessions/permission-mode/switch.js';
 
 type RelayRuntimeDeps = RelayLinkDeps & {
   desktopBridge: BridgeClient;
@@ -27,6 +29,7 @@ type RelayRuntimeDeps = RelayLinkDeps & {
   projects?: ProjectSessionsPort;
   analytics?: AnalyticsPort | undefined;
   rules?: RulesPort | undefined;
+  jira?: Pick<JiraService, 'handle'> | undefined;
 };
 
 /** Builds the relay link, frame router and pollers; the caller starts the pollers and connects the relay. */
@@ -47,9 +50,11 @@ export function createRelayRuntime(deps: RelayRuntimeDeps) {
     names: deps.names,
     removal: deps.removal,
     models: deps.models,
+    permissionModes: new SessionPermissionModeSwitch({ monitor, adapters }),
     projects: deps.projects,
     analytics: deps.analytics,
     rules: deps.rules,
+    jira: deps.jira,
     skills,
   });
 

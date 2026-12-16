@@ -2,12 +2,15 @@ import { randomUUID } from 'node:crypto';
 import {
   type AnalyticsQuery,
   type AnalyticsReport,
+  type JiraReply,
+  type JiraRequest,
   type RulesReply,
   type RulesRequest,
   type DeviceFrame,
   ErrorCode,
   FrameType,
   type ModelChoice,
+  type PermissionMode,
   type ProjectSession,
   type ServerFrame,
   type SessionFile,
@@ -23,8 +26,10 @@ export type DeviceResult = Extract<
       | typeof FrameType.FileResult
       | typeof FrameType.AnalyticsResult
       | typeof FrameType.RulesResult
+      | typeof FrameType.JiraResult
       | typeof FrameType.SkillsResult
       | typeof FrameType.SessionModelResult
+      | typeof FrameType.SessionPermissionModeResult
       | typeof FrameType.SessionCreateResult;
   }
 >;
@@ -68,6 +73,14 @@ export class DeviceRequests {
     }));
   }
 
+  jira(connection: DeviceConnection, request: JiraRequest) {
+    return this.request<JiraReply>(connection, FrameType.JiraResult, (requestId) => ({
+      type: FrameType.JiraRequest,
+      requestId,
+      request,
+    }));
+  }
+
   rules(connection: DeviceConnection, request: RulesRequest) {
     return this.request<RulesReply>(connection, FrameType.RulesResult, (requestId) => ({
       type: FrameType.RulesRequest,
@@ -82,6 +95,15 @@ export class DeviceRequests {
       requestId,
       sessionId,
       choice,
+    }));
+  }
+
+  switchPermissionMode(connection: DeviceConnection, sessionId: string, mode: PermissionMode) {
+    return this.request<PermissionMode>(connection, FrameType.SessionPermissionModeResult, (requestId) => ({
+      type: FrameType.SessionPermissionMode,
+      requestId,
+      sessionId,
+      mode,
     }));
   }
 
@@ -157,10 +179,14 @@ export class DeviceRequests {
       pending.resolve(reply.file);
     } else if ('report' in reply) {
       pending.resolve(reply.report);
+    } else if ('mode' in reply) {
+      pending.resolve(reply.mode);
     } else if ('choice' in reply) {
       pending.resolve(reply.choice);
     } else if ('skills' in reply) {
       pending.resolve(reply.skills);
+    } else if ('jira' in reply) {
+      pending.resolve(reply.jira);
     } else if ('sessionId' in reply) {
       pending.resolve(reply.sessionId);
     } else {

@@ -1,8 +1,9 @@
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SessionSkill, SessionSkills } from '@protocol';
 import { SESSION_SKILLS_LIMIT, SKILL_INVOCATION_PATTERN } from '@protocol';
 import { parseSkillMetadata } from './metadata/frontmatter.js';
-import { directory, entries, header } from './filesystem.js';
+import { checked, directory, entries, header } from './filesystem.js';
 import { SKILL_FILE_NAMES, SKILL_ROOT_KIND, SKILLS_SCAN_LIMIT } from './values.js';
 import type { CatalogRequest } from './filesystem.js';
 import type { SkillRoot } from './sources.js';
@@ -35,11 +36,21 @@ export async function scanSkillRoot(
     }
 
     for (const entry of await entries(request, path)) {
+      const child = join(path, entry.name);
+
       if (entry.isSymbolicLink()) {
+        // Claude Code loads a skill folder linked straight into a skills root; only its SKILL.md is read, never walked.
+        if (depth === 0) {
+          const target = await checked(request, () => realpath(child)).catch(() => undefined); // ignore: a dangling link lists nothing.
+          const metadata = target && (await header(request, join(target, SKILL_FILE_NAMES.skill), budget));
+
+          if (metadata) {
+            add(metadata, entry.name, namespace, root.priority, candidates, hidden);
+          }
+        }
+
         continue;
       }
-
-      const child = join(path, entry.name);
 
       if (entry.isDirectory()) {
         const scoped = await directory(request, child, safeRoot);

@@ -15,13 +15,13 @@ export function SessionsPage({ sessions, connected, loading, onSelect, onLoadPag
   const pages = useSessionPages({ snapshot: sessions, scope: pageScope ?? null, provider: filter.provider, loadPage: onLoadPage })
   const [query, setQuery] = useState("")
   // ponytail: searches the sessions loaded so far; older pages join the results as they load.
-  const shown = query.trim() ? pages.sessions.filter((session) => matchesSessionQuery(session, query)) : pages.sessions
+  const found = query.trim() ? pages.sessions.filter((session) => matchesSessionQuery(session, query)) : pages.sessions
 
   return (
     <section data-testid={SESSIONS_PAGE_IDS.root}>
       <div className="py-[10px]">
         <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <h1 className="text-[26px] tracking-[-0.8px]" data-testid={SESSIONS_PAGE_IDS.title}>
+          <h1 className="text-[24px]" data-testid={SESSIONS_PAGE_IDS.title}>
             {t("sessionsTitle")}
           </h1>
           {creation}
@@ -34,18 +34,19 @@ export function SessionsPage({ sessions, connected, loading, onSelect, onLoadPag
           <ProviderFilter value={filter.provider} onChange={filter.setProvider} />
         </div>
       ) : null}
-      {query.trim() && !shown.length ? (
+      {query.trim() && !found.length ? (
         <p className={mutedTextClass + " px-[4px] py-[18px] text-center"} data-testid={SESSIONS_PAGE_IDS.noMatches}>
           {t("sidebarNoMatches", { query: query.trim() })}
         </p>
       ) : (
         <SessionsPageList
-          sessions={shown}
+          sessions={found}
           connected={connected}
           loading={loading}
           pagesLoading={pages.loading}
           pagesFailed={pages.failed}
           hasMore={pages.hasMore}
+          searching={!!query.trim()}
           onSelect={onSelect}
           onLoadMore={pages.loadMore}
           onRetry={pages.retry}

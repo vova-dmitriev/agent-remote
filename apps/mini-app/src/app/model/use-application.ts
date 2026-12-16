@@ -7,6 +7,7 @@ import { useDevices } from "@/entities/device"
 import { useRenameSession } from "@/features/rename-session"
 import { useRemoveSession } from "@/features/remove-session"
 import { useSwitchModel } from "@/features/switch-model"
+import { useSwitchPermissionMode } from "@/features/switch-permission-mode"
 import { useCommand } from "@/features/send-command"
 import { usePairDevice } from "@/features/pair-device"
 import { useRevokeDevice } from "@/features/device-access"
@@ -25,6 +26,7 @@ export function useApplication() {
   const rename = useRenameSession()
   const remove = useRemoveSession()
   const switchModel = useSwitchModel()
+  const switchMode = useSwitchPermissionMode()
   const cache = useQueryClient()
 
   const deviceQuery = useDevices(state.connection === ConnectionStatus.Online)
@@ -109,6 +111,7 @@ export function useApplication() {
     rename,
     remove,
     switchModel,
+    switchMode,
     runtime,
     pairing,
     revoke,

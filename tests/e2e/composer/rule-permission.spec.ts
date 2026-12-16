@@ -7,7 +7,7 @@ import { identity } from '../support/relay/identity.js';
 import { byTestId } from '../support/ui/testid.js';
 import { publishSnapshot } from '../product/device.js';
 
-test('a command an owner\'s rule stopped shows ❗, the command and Always allow, which it sends', async ({ page }) => {
+test('a command an owner\'s rule stopped shows an alert, the command and Always allow, which it sends', async ({ page }) => {
   await publishSnapshot((snapshot) => {
     snapshot.permissions = snapshot.permissions.map((permission) => ({
       ...permission,
@@ -22,7 +22,7 @@ test('a command an owner\'s rule stopped shows ❗, the command and Always allow
   await page.goto('/');
   await byTestId(page, SESSION_CARD_IDS.root, { 'session-id': 'terminal-session' }).click();
 
-  await expect(page.getByTestId(PERMISSION_IDS.title)).toHaveText('❗ A command your rule «Suspicious database queries» covers');
+  await expect(page.getByTestId(PERMISSION_IDS.title)).toHaveText('A command your rule «Suspicious database queries» covers');
   await expect(page.getByTestId(PERMISSION_IDS.input)).toHaveText('psql -c "DROP TABLE synthetic"');
   await page.getByTestId(PERMISSION_IDS.allowAlways).click();
 

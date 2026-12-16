@@ -7,6 +7,7 @@ import { SessionRemover } from './sessions/session-removal.js';
 import { SessionModelSwitch } from './sessions/session-model.js';
 import { ProjectSessions } from './sessions/projects/project-sessions.js';
 import { recentFolders } from './sessions/projects/recent-folders.js';
+import { AUTO_CONTINUE_VARIABLE, startCodexAutoContinue } from './sessions/auto-continue/start.js';
 import { createManagedSession } from './runtime/services/create-session.js';
 import { CodexManager } from './runtime/services/codex-manager.js';
 import { BridgeClient } from './desktop/bridge-client.js';
@@ -14,6 +15,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { mkdir } from 'node:fs/promises';
 import { LocalStore } from './monitor/store.js';
+import { OfferedImages } from './files/offered-images.js';
 import { Monitor } from './monitor/monitor.js';
 import { AdapterRegistry } from './adapters/registry.js';
 import { UserInputBroker } from './commands/user-input-broker.js';
@@ -32,7 +34,7 @@ import { createAttachments } from './runtime/wiring/attachments.js';
 import { startLocalSurface } from './runtime/wiring/local-surface.js';
 import { startHookWiring } from './runtime/wiring/hook-wiring.js';
 import { localSecret, socketPath, stateDirectory, multiUserMode, projectsRoot } from './config.js';
-import { logWarning } from './diagnostics/log.js';
+import { logDebug, logWarning } from './diagnostics/log.js';
 import { saveRelayStatus } from './diagnostics/relay-status.js';
 import { runtimeConfiguration } from './local/bootstrap/configuration.js';
 import { openLocalServices } from './runtime/services/local-services.js';
@@ -40,6 +42,8 @@ import { NoRelay } from './local/bootstrap/no-relay.js';
 import { startAnalytics } from './analytics/live.js';
 import { RulesService } from './rules/service.js';
 import { RulesStore } from './rules/store.js';
+import { startJira } from './jira/start.js';
+import { sendFirstPrompt } from './sessions/projects/first-prompt.js';
 
 /** How often a shared machine's projects root is listed again. */
 const PROJECTS_REFRESH_MS = 60_000;
@@ -60,7 +64,13 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
 
   registerNativeAdapter(adapters, permissionsEnabled, inputEnabled);
 
+  // Opening a named image exports it like the agent's own media; the service is created below.
+  const images = new OfferedImages((session, path, name) =>
+    attachments.export(session, 'local-image:' + path, { name, mimeType: '', path }),
+  );
+
   const monitor = new Monitor({
+    images,
     deviceId: config.deviceId,
     store,
     adapters,
@@ -147,6 +157,13 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
         profiles: localServices.profiles,
         directory: stateDirectory(),
       }),
+    rename: (sessionId, title) => names.rename(sessionId, title),
+    prompt: (sessionId, text) =>
+      void sendFirstPrompt(
+        { session: (id) => monitor.session(id), dispatch: (command) => dispatcher.dispatch(command) },
+        sessionId,
+        text,
+      ).catch((error: unknown) => logDebug('sessions/first-prompt', error)),
   });
 
   const removal = new SessionRemover({
@@ -165,6 +182,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
   });
 
   const rules = new RulesService({ store: new RulesStore(), monitor });
+  const jira = await startJira(monitor);
 
   const analytics = startAnalytics(monitor, {
     path: join(stateDirectory(), 'analytics.sqlite'),
@@ -240,6 +258,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
     projects,
     analytics,
     rules,
+    jira,
   });
 
   sourcePoller.start();
@@ -248,6 +267,17 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
   await projects.refresh();
   // ponytail: a minute's poll, not a watcher; a new project shows within a minute.
   const projectsTimer = setInterval(() => void projects.refresh(), PROJECTS_REFRESH_MS);
+
+  // A user's daemon on a shared machine never reads the machine's Codex threads.
+  const stopAutoContinue =
+    inputEnabled && !multiUserMode() && process.env[AUTO_CONTINUE_VARIABLE] !== '0'
+      ? startCodexAutoContinue({
+          monitor,
+          adapters,
+          codexHome: process.env.CODEX_HOME ?? join(homedir(), '.codex'),
+          stateDirectory: stateDirectory(),
+        })
+      : () => undefined;
 
   // A record left by an earlier companion, crashed or not, never describes this one.
   await saveRelayStatus(stateDirectory(), null).catch((error: unknown) => logWarning('main', error));
@@ -260,6 +290,7 @@ export async function startDaemon(options: { legacyClaudeHooks?: boolean } = {})
 
     link.stopping = true;
     clearInterval(projectsTimer);
+    stopAutoContinue();
     link.profileRelay.disconnect();
     sourcePoller.stop();
     nativePoller.stop();

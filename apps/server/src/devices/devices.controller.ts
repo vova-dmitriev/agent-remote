@@ -14,6 +14,7 @@ import {
   analyticsQuerySchema,
   HttpStatus,
   projectSessionSchema,
+  jiraRequestSchema,
   rulesRequestSchema,
   DeviceStatus,
   ErrorCode,
@@ -113,6 +114,15 @@ export class DevicesController {
     return connection;
   }
 
+  /** Reads the owner's Jira board, a ticket or an attachment through the device; the Jira credentials stay there. */
+  @Post(':id/jira')
+  @HttpCode(HttpStatus.Ok)
+  async jira(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() body: unknown) {
+    const request = jiraRequestSchema.parse(body);
+
+    return this.requests.jira(await this.liveDevice(p, id, RelayProtocolFeature.Jira), request);
+  }
+
   /** Lists or changes the owner's rules for the agents on the device; the device keeps them. */
   @Post(':id/rules')
   async rules(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() body: unknown) {
@@ -129,13 +139,11 @@ export class DevicesController {
   @HttpCode(HttpStatus.Ok)
   async createSession(@CurrentPrincipal() p: Principal, @Param('id') id: string, @Body() body: unknown) {
     const session = projectSessionSchema.parse(body);
+    // An older device rejects a frame with fields it does not know, and drops its own connection over it.
+    const named = session.title !== undefined || session.prompt !== undefined;
+    const feature = named ? RelayProtocolFeature.Jira : RelayProtocolFeature.ProjectSessions;
 
-    return {
-      sessionId: await this.requests.createSession(
-        await this.liveDevice(p, id, RelayProtocolFeature.ProjectSessions),
-        session,
-      ),
-    };
+    return { sessionId: await this.requests.createSession(await this.liveDevice(p, id, feature), session) };
   }
 
   @Get(':id/events')

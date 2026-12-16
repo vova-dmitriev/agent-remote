@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react"
+import { Check, Copy, ChevronRight } from "lucide-react"
 import { CopyStatus, useCopyCode, useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -13,7 +13,7 @@ export function PairDevice({ controller, online }: PairDeviceProps) {
 
   return (
     <section
-      className="mt-[16px] rounded-[16px] border border-border bg-surface p-[26px] phone:p-[20px]"
+      className="mt-[16px] rounded-[16px] border border-border bg-surface p-[28px] phone:p-[20px]"
       data-testid={PAIR_DEVICE_IDS.root}
     >
       <h2 data-testid={PAIR_DEVICE_IDS.title}>{t("pairTitle")}</h2>
@@ -34,11 +34,17 @@ export function PairDevice({ controller, online }: PairDeviceProps) {
         </Button>
       </div>
       <p className={paragraphClass}>{t("pairSimpleFinish")}</p>
-      <details className="mt-[20px] border-t border-border pt-[16px]">
+      <details className="group/disclosure mt-[20px] border-t border-border pt-[16px]">
         <summary
-          className="cursor-pointer text-[13px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="flex cursor-pointer list-none items-center gap-[4px] [&::-webkit-details-marker]:hidden text-[13px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           data-testid={PAIR_DEVICE_IDS.manual}
         >
+          <ChevronRight
+            size={16}
+            strokeWidth={1.5}
+            className="shrink-0 transition-transform group-open/disclosure:rotate-90"
+            aria-hidden="true"
+          />
           {t("pairManual")}
         </summary>
         <p className={paragraphClass}>{t("pairExpiry")}</p>
@@ -56,7 +62,7 @@ export function PairDevice({ controller, online }: PairDeviceProps) {
           />
           <Button
             type="submit"
-            className="mt-[14px] w-full rounded-[8px] border border-transparent px-[18px] py-[12px] text-[13px] font-semibold hover:bg-primary focus-visible:border-transparent"
+            className="mt-[16px] w-full rounded-[8px] border border-transparent px-[18px] py-[12px] text-[13px] font-medium hover:bg-primary focus-visible:border-transparent"
             data-testid={PAIR_DEVICE_IDS.submit}
             disabled={controller.busy || !online || !controller.code.trim()}
           >
@@ -69,4 +75,4 @@ export function PairDevice({ controller, online }: PairDeviceProps) {
   )
 }
 
-const paragraphClass = "mt-[13px] leading-[1.65] text-muted-foreground"
+const paragraphClass = "mt-[12px] leading-[1.65] text-muted-foreground"

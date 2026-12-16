@@ -45,7 +45,7 @@ it('steers a running Codex CLI turn over JSON-RPC with its exact active turn ID'
       params: {
         threadId: 'controlled-thread',
         expectedTurnId: 'busy-turn-7',
-        input: [{ type: 'text', text: 'Follow up now' }],
+        input: [{ type: 'text', text: 'Follow up now', text_elements: [] }],
       },
     },
   ]);

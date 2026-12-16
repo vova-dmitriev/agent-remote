@@ -36,6 +36,13 @@ const snapshot = {
   terminal: null,
 } as unknown as DaemonSnapshot;
 
+it('strips the session effort for peers older than protocol 18', () => {
+  const withEffort = { ...snapshot, sessions: [{ id: 's', effort: 'high' }] } as unknown as DaemonSnapshot;
+
+  expect(snapshotForProtocol(withEffort, 17).sessions[0]).not.toHaveProperty('effort');
+  expect(snapshotForProtocol(withEffort, 18).sessions[0]).toHaveProperty('effort', 'high');
+});
+
 it('strips v12-only page and multi-select fields for older negotiated peers without mutating current snapshots', () => {
   const legacy = snapshotForProtocol(snapshot, 11);
   const current = snapshotForProtocol(snapshot, 12);

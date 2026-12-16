@@ -243,7 +243,10 @@ describe('Codex exact source binding and command dispatch', () => {
       expect(f.rpc.calls.filter((call) => call.method === 'turn/start')).toEqual([
         {
           method: 'turn/start',
-          params: { threadId: 'exact-thread', input: [{ type: 'text', text: 'Synthetic remote prompt' }] },
+          params: {
+            threadId: 'exact-thread',
+            input: [{ type: 'text', text: 'Synthetic remote prompt', text_elements: [] }],
+          },
         },
       ]);
 
@@ -622,7 +625,7 @@ it('steers only explicit immediate prompts into the exact active Codex turn with
       params: {
         threadId: 'exact-thread',
         expectedTurnId: 'remote-turn',
-        input: [{ type: 'text', text: 'Synthetic immediate' }],
+        input: [{ type: 'text', text: 'Synthetic immediate', text_elements: [] }],
       },
     },
   ]);
@@ -679,4 +682,24 @@ it('keeps an unexpected steering receipt unknown and never replays the native wr
   });
 
   expect(steers).toBe(1);
+});
+
+it('takes prompts in a thread whose last turn failed, as after a usage-limit stop', async () => {
+  const f = await fixture('codex-desktop', (rpc) => {
+    rpc.thread.status = { type: 'systemError' };
+  });
+
+  expect(f.monitor.session(f.session.id)?.status).toBe('idle');
+
+  f.rpc.emit('notification', {
+    method: 'thread/status/changed',
+    params: { threadId: 'exact-thread', status: { type: 'active', activeFlags: [] } },
+  });
+
+  f.rpc.emit('notification', {
+    method: 'thread/status/changed',
+    params: { threadId: 'exact-thread', status: { type: 'systemError' } },
+  });
+
+  expect(f.monitor.session(f.session.id)?.status).toBe('idle');
 });

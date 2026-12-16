@@ -10,7 +10,17 @@ import type { FeedContentProps } from "./feed-content.types"
 /** A sent prompt the agent has not recorded yet. */
 const pending = (id: string) => id.startsWith(PROMPT_ECHO_PREFIX)
 
-export function FeedContent({ sessionId, messages, tab, terminal, agent, historyStatus, virtualizer, available }: FeedContentProps) {
+export function FeedContent({
+  sessionId,
+  messages,
+  tab,
+  terminal,
+  agent,
+  historyStatus,
+  virtualizer,
+  available,
+  actions,
+}: FeedContentProps) {
   const { t } = useTranslation()
 
   if (tab === SessionTab.Terminal)
@@ -30,7 +40,7 @@ export function FeedContent({ sessionId, messages, tab, terminal, agent, history
             data-message-id={messages[item.index]!.id}
             style={{ transform: `translateY(${item.start}px)` }}
           >
-            <MessageBubble sessionId={sessionId} message={messages[item.index]!} agent={agent} />
+            <MessageBubble sessionId={sessionId} message={messages[item.index]!} agent={agent} actions={actions} />
           </div>
         ))}
       </div>

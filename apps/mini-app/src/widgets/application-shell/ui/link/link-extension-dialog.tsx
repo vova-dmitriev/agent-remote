@@ -16,10 +16,10 @@ export function LinkExtensionDialog({ open, onClose }: LinkExtensionDialogProps)
 
   return (
     <Modal open={open} title={t("linkExtension")} onClose={onClose} testId={IDS.dialog}>
-      <p className="mt-[6px] text-[13px] leading-[19px] text-muted-foreground">{t("linkExtensionHint")}</p>
+      <p className="mt-[8px] text-[13px] leading-[19px] text-muted-foreground">{t("linkExtensionHint")}</p>
       {link && !expired ? (
         <>
-          <p className="mt-[16px] text-center font-mono text-[30px] font-semibold tracking-[0.12em]" data-testid={IDS.code}>
+          <p className="mt-[16px] text-center font-mono text-[30px] font-medium tracking-[0.12em]" data-testid={IDS.code}>
             {displayCode(link.code)}
           </p>
           <p className="mt-[4px] text-center text-[12px] text-muted-foreground" data-testid={IDS.expires}>
@@ -33,7 +33,7 @@ export function LinkExtensionDialog({ open, onClose }: LinkExtensionDialogProps)
           {t("linkExtensionFailed")}
         </p>
       ) : null}
-      <div className="mt-[18px] flex justify-end gap-[8px]">
+      <div className="mt-[20px] flex justify-end gap-[8px]">
         {expired || failed ? (
           <Button type="button" variant="ghost" data-testid={IDS.renew} onClick={() => void issue()}>
             {t("linkExtensionNew")}

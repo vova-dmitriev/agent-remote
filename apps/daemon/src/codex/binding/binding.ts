@@ -5,10 +5,11 @@ import {
   CodexSortDirection,
   CodexMethod,
   CodexRuntimeStatus,
+  codexThreadWaits,
   CodexItemType,
   CodexTurnStatus,
   CodexActiveFlag,
-  CodexContentType,
+  codexTextInput,
   JSON_RPC_INVALID_REQUEST,
 } from '../../domain/codex/codex.js';
 import {
@@ -93,7 +94,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
 
   if (statusType === CodexRuntimeStatus.Active) {
     initialStatus = SessionStatus.Running;
-  } else if (statusType === CodexRuntimeStatus.Idle) {
+  } else if (codexThreadWaits(statusType)) {
     initialStatus = SessionStatus.Idle;
   }
 
@@ -476,7 +477,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
     if (frame.method === CodexMethod.ThreadStatusChanged) {
       const status = object(params.status);
 
-      session.status = status.type === CodexRuntimeStatus.Idle ? SessionStatus.Idle : SessionStatus.Unknown;
+      session.status = codexThreadWaits(status.type) ? SessionStatus.Idle : SessionStatus.Unknown;
 
       if (status.type === CodexRuntimeStatus.Active) {
         session.status = SessionStatus.Running;
@@ -555,9 +556,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
             await rpc.request(CodexMethod.TurnSteer, {
               threadId: options.threadId,
               expectedTurnId,
-              input: attachments.length
-                ? codexAttachmentInput(text, attachments)
-                : [{ type: CodexContentType.Text, text }],
+              input: attachments.length ? codexAttachmentInput(text, attachments) : [codexTextInput(text)],
             }),
           );
 
@@ -579,9 +578,7 @@ export async function bindCodex(options: CodexBindingOptions, deps: Dependencies
           const result = object(
             await rpc.request(CodexMethod.TurnStart, {
               threadId: options.threadId,
-              input: attachments.length
-                ? codexAttachmentInput(text, attachments)
-                : [{ type: CodexContentType.Text, text }],
+              input: attachments.length ? codexAttachmentInput(text, attachments) : [codexTextInput(text)],
               ...(modelChoice
                 ? { model: modelChoice.model, ...(modelChoice.effort ? { effort: modelChoice.effort } : {}) }
                 : {}),

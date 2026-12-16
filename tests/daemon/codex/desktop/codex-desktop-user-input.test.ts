@@ -183,7 +183,7 @@ it('captures async questions and steers the verified native wrapper, accepting o
     '\n</send_user_message_question_reply>';
 
   expect(ipc.calls[0]!.method).toBe('thread-follower-steer-turn');
-  expect(ipc.calls[0]!.params.input).toEqual([{ type: 'text', text: wrapper }]);
+  expect(ipc.calls[0]!.params.input).toEqual([{ type: 'text', text: wrapper, text_elements: [] }]);
 
   expect((ipc.calls[0]!.params.restoreMessage as Data).context).toMatchObject({
     prompt: wrapper,

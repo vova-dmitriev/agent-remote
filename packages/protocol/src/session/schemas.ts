@@ -15,6 +15,7 @@ import {
   MAX_DEVICE_SESSIONS,
   MAX_UNREAD_MESSAGES,
   NativeRestartState,
+  PermissionMode,
   SessionListLimits,
   SessionRemoval,
   SessionStatus,
@@ -28,6 +29,7 @@ import { z } from 'zod';
 import { sessionChangesSchema, sessionFileQuerySchema, sessionFileSchema } from './file-changes.js';
 import { permissionRuleSchema, rulesReplySchema, rulesRequestSchema } from '../rules/schemas.js';
 import { skillsRequestFrameSchema, skillsResultFrameSchema } from '../skills/frames.js';
+import { jiraRequestFrameSchema, jiraResultFrameSchema } from '../jira/frames.js';
 import {
   analyticsQuerySchema,
   analyticsReportSchema,
@@ -47,6 +49,7 @@ import {
   providerModelsSchema,
 } from '../execution/execution-profile.js';
 import { executionVersionSchema } from '../execution/execution-fields.js';
+import { ReasoningEffort } from '../execution/values.js';
 import {
   continuityLocalRequestSchema,
   continuityLocalResponseSchema,
@@ -123,6 +126,8 @@ export const sessionSchema = z
     usage: sessionUsageSchema.optional(),
     /** The agent's own permission mode as its hooks report it, e.g. `bypassPermissions`. */
     permissionMode: z.string().min(1).max(64).optional(),
+    /** The reasoning effort the session runs with, as the device last set it. */
+    effort: z.enum(ReasoningEffort).optional(),
     subagents: z.array(subagentSchema).max(50).optional(),
     model: z
       .string()
@@ -140,6 +145,8 @@ export const sessionSchema = z
     binding: z.enum(BindingState),
     lastEventAt: time,
     lastMessageAt: time.optional(),
+    /** Who wrote the message at `lastMessageAt`: the owner or the agent. */
+    lastMessageRole: z.enum(MessageRole).optional(),
     /** When the owner created the session from the app; it orders the session until its first message. */
     createdAt: time.optional(),
     /** Present only when the owner pinned the session; the device keeps pins and puts them in its snapshot. */
@@ -180,6 +187,10 @@ export const projectSessionSchema = z.strictObject({
   model: modelChoiceSchema.optional(),
   /** Continues this conversation instead of starting an empty one. */
   resume: resumeIdSchema.optional(),
+  /** The name the device gives the new session in its agent. */
+  title: z.string().trim().min(1).max(512).optional(),
+  /** The first prompt the device sends the new session. */
+  prompt: z.string().trim().min(1).max(4096).optional(),
 });
 export type ProjectSession = z.infer<typeof projectSessionSchema>;
 /** The device's answer to a project session: the new session's id. */
@@ -193,6 +204,9 @@ export type SessionRead = z.infer<typeof sessionReadSchema>;
 /** Switches a session of the current generation to another model; it applies from the session's next turn. */
 export const sessionModelChoiceSchema = z.strictObject({ choice: modelChoiceSchema, generation: id });
 export type SessionModelChoice = z.infer<typeof sessionModelChoiceSchema>;
+/** Switches a Claude session of the current generation to another permission mode. */
+export const sessionPermissionModeSchema = z.strictObject({ mode: z.enum(PermissionMode), generation: id });
+export type SessionPermissionModeChoice = z.infer<typeof sessionPermissionModeSchema>;
 /** Removes a session of the current generation from the lists; the device holds what it hid. */
 export const sessionRemoveSchema = z.strictObject({ mode: z.enum(SessionRemoval), generation: id });
 export type SessionRemove = z.infer<typeof sessionRemoveSchema>;
@@ -361,6 +375,8 @@ export const snapshotSchema = z.strictObject({
   models: z.array(providerModelsSchema).max(2).optional(),
   /** Project directories the owner can start a session in without one there yet (a shared VM's projects root). */
   projects: z.array(projectPathSchema).max(200).optional(),
+  /** Whether the device can read the owner's Jira board; absent on a device that cannot. */
+  jira: z.boolean().optional(),
 });
 export const appFrameSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal(FrameType.Auth), token: id }),
@@ -434,6 +450,7 @@ export const sessionListResultFrameSchema = z.strictObject({
 });
 export const deviceFrameSchema = z.discriminatedUnion('type', [
   skillsResultFrameSchema,
+  jiraResultFrameSchema,
   sessionListResultFrameSchema,
   z.strictObject({
     type: z.literal(FrameType.ProfilesResult),
@@ -455,6 +472,14 @@ export const deviceFrameSchema = z.discriminatedUnion('type', [
     requestId: z.uuid(),
     reply: z.discriminatedUnion('ok', [
       z.strictObject({ ok: z.literal(true), sessionId: id }),
+      z.strictObject({ ok: z.literal(false), code: z.enum(ErrorCode) }),
+    ]),
+  }),
+  z.strictObject({
+    type: z.literal(FrameType.SessionPermissionModeResult),
+    requestId: z.uuid(),
+    reply: z.discriminatedUnion('ok', [
+      z.strictObject({ ok: z.literal(true), mode: z.enum(PermissionMode) }),
       z.strictObject({ ok: z.literal(false), code: z.enum(ErrorCode) }),
     ]),
   }),
@@ -511,6 +536,7 @@ export const deviceFrameSchema = z.discriminatedUnion('type', [
 ]);
 export const serverFrameSchema = z.discriminatedUnion('type', [
   skillsRequestFrameSchema,
+  jiraRequestFrameSchema,
   sessionListReadFrameSchema,
   z.strictObject({ type: z.literal(FrameType.ProfilesCancel), requestId: z.uuid(), epoch: id }),
   z.strictObject({
@@ -546,6 +572,12 @@ export const serverFrameSchema = z.discriminatedUnion('type', [
     requestId: z.uuid(),
     sessionId: id,
     choice: modelChoiceSchema,
+  }),
+  z.strictObject({
+    type: z.literal(FrameType.SessionPermissionMode),
+    requestId: z.uuid(),
+    sessionId: id,
+    mode: z.enum(PermissionMode),
   }),
   z.strictObject({
     type: z.literal(FrameType.SessionRename),

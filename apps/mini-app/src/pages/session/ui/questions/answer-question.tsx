@@ -3,6 +3,7 @@ import { Button } from "@/shared/ui/button"
 import { USER_INPUT_IDS } from "@/pages/session/config/test-ids"
 import { useAnswerQuestion } from "@/pages/session/model/questions/use-answer-question"
 import { cn } from "@/shared/lib/utils"
+import { formatCountdown } from "@/shared/lib/time"
 import { requestActionClass, requestActionsClass, requestHeadingClass } from "../permission-card/permission-class"
 import { QuestionField } from "./question-field"
 import type { AnswerQuestionProps } from "./types"
@@ -13,7 +14,7 @@ export function AnswerQuestion({ request, disabled, answer }: AnswerQuestionProp
 
   return (
     <section
-      className="my-[6px] flex max-h-[min(calc(50dvh_-_12px),408px)] flex-col rounded-[12px] border border-border bg-surface p-[10px]"
+      className="my-[8px] flex max-h-[min(calc(50dvh_-_12px),408px)] flex-col rounded-[12px] border border-border bg-surface p-[10px]"
       data-testid={USER_INPUT_IDS.root}
       data-request-id={request.requestId}
     >
@@ -22,8 +23,8 @@ export function AnswerQuestion({ request, disabled, answer }: AnswerQuestionProp
           {t("userInputTitle")}
         </h2>
         {request.isBlocking ? (
-          <span className="text-[12px] text-primary" data-testid={USER_INPUT_IDS.remaining}>
-            {t("seconds", { count: model.remaining })}
+          <span className="font-mono text-[12px] text-muted-foreground tabular-nums" data-testid={USER_INPUT_IDS.remaining}>
+            {formatCountdown(model.remaining)}
           </span>
         ) : null}
       </div>

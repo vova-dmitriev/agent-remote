@@ -23,14 +23,14 @@ export function TerminalInput({ session }: TerminalInputProps) {
 
   return (
     <form
-      className="grid gap-[6px] border-t border-border pt-[6px] session:border-t-0"
+      className="grid gap-[8px] border-t border-border pt-[6px] session:border-t-0"
       data-testid={TERMINAL_INPUT_IDS.root}
       onSubmit={(event) => {
         event.preventDefault()
         void input.submit(TerminalKey.Enter)
       }}
     >
-      <div className="flex flex-wrap gap-[6px]">
+      <div className="flex flex-wrap gap-[8px]">
         {KEYS.map(({ key, label }) => (
           <Button
             key={key}

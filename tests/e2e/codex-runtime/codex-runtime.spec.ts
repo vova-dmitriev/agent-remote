@@ -46,7 +46,7 @@ for (const kind of ['codex-cli', 'codex-desktop'] as const) {
       await expect(page.getByTestId(SHELL_IDS.receipt)).toContainText('Delivered to session');
 
       expect(provider.model.starts).toEqual([
-        { threadId: provider.model.threadId, input: [{ type: 'text', text: 'Synthetic browser prompt' }] },
+        { threadId: provider.model.threadId, input: [{ type: 'text', text: 'Synthetic browser prompt', text_elements: [] }] },
       ]);
 
       await expect(page.getByTestId(SESSION_PAGE_IDS.status)).toHaveText('Running');

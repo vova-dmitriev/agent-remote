@@ -1,3 +1,4 @@
+import { Pin } from "lucide-react"
 import { useTranslation } from "@/shared/lib/hooks"
 import { Button } from "@/shared/ui/button"
 import { cn } from "@/shared/lib/utils"
@@ -6,12 +7,13 @@ import { sourceNames, sessionTitle, agentName, sessionFolder, sessionPath } from
 import { sessionStatusLabel } from "../lib/availability"
 import { sessionCardBodyClass, sessionCardClass } from "./session-class"
 import { SessionStatusDot } from "./status-dot/status-dot"
+import { MessageTime } from "./message-time/message-time"
 import { UnreadBadge } from "./unread-badge/unread-badge"
 import type { SessionCardProps } from "./session-card.types"
 
-export function SessionCard({ session, onSelect, awaitingInput = false }: SessionCardProps) {
+export function SessionCard({ session, onSelect, awaitingInput = false, hideFolder = false }: SessionCardProps) {
   const { t } = useTranslation()
-  const folder = sessionFolder(session)
+  const folder = hideFolder ? null : sessionFolder(session)
 
   return (
     <Button
@@ -32,17 +34,35 @@ export function SessionCard({ session, onSelect, awaitingInput = false }: Sessio
             </span>
           ) : null}
           {agentName(session)} ·{" "}
-          <span data-testid={SESSION_CARD_IDS.model} aria-label={t("modelLabel")} title={session.model ?? t("modelUnknown")}>
+          <span
+            className="font-mono"
+            data-testid={SESSION_CARD_IDS.model}
+            aria-label={t("modelLabel")}
+            title={session.model ?? t("modelUnknown")}
+          >
             {session.model ?? t("modelUnknown")}
           </span>{" "}
           · {t(sourceNames[session.target.kind])}
         </span>
         <strong
-          className="col-span-full row-start-1 overflow-hidden text-[15px] leading-[20px] font-semibold text-ellipsis whitespace-nowrap"
+          className={cn(
+            "row-start-1 overflow-hidden text-[15px] leading-[20px] font-medium text-ellipsis whitespace-nowrap",
+            session.lastMessageAt === undefined && "col-span-full",
+          )}
           data-testid={SESSION_CARD_IDS.title}
         >
+          {session.pinned ? (
+            <Pin
+              size={12}
+              role="img"
+              aria-label={t("sidebarPinned")}
+              data-testid={SESSION_CARD_IDS.pinned}
+              className="mr-[4px] inline align-[-1px] text-muted-foreground"
+            />
+          ) : null}
           {sessionTitle(session, 12) ?? t("selectedChat")}
         </strong>
+        <MessageTime session={session} />
         <span
           className="row-start-2 text-[11px] leading-[16px] whitespace-nowrap text-muted-foreground"
           data-testid={SESSION_CARD_IDS.status}

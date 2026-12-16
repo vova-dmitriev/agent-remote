@@ -11,7 +11,25 @@ export class AttachmentTransfer implements AttachmentAccess {
     return "/sessions/" + encodeURIComponent(sessionId) + "/attachments"
   }
 
-  async download(sessionId: string, attachmentId: string, signal: AbortSignal) {
+  download(sessionId: string, attachmentId: string, signal: AbortSignal) {
+    return this.fetch(this.path(sessionId) + "/" + encodeURIComponent(attachmentId), {}, signal, (response) => response.blob())
+  }
+
+  /** The text the relay's recogniser heard in a recording; the relay keeps no audio. */
+  transcribe(audio: Blob, signal: AbortSignal) {
+    const init = { method: "POST", body: audio, headers: { "content-type": audio.type } }
+
+    return this.fetch("/transcriptions", init, signal, async (response) => {
+      const body: unknown = await response.json()
+
+      if (!body || typeof body !== "object" || !("text" in body) || typeof body.text !== "string") throw new Error(ErrorCode.INVALID_FRAME)
+
+      return body.text
+    })
+  }
+
+  /** A request with the owner's token that logout and the caller's signal both cancel. */
+  private async fetch<T>(path: string, init: RequestInit, signal: AbortSignal, read: (response: Response) => Promise<T>) {
     const { origin, token } = this.credentials()
     const controller = new AbortController()
     const abort = () => controller.abort()
@@ -21,14 +39,12 @@ export class AttachmentTransfer implements AttachmentAccess {
     if (signal.aborted) controller.abort()
 
     try {
-      const response = await fetchResponse(origin + this.path(sessionId) + "/" + encodeURIComponent(attachmentId), {
-        signal: controller.signal,
-        headers: { authorization: `Bearer ${token}` },
-      })
+      const headers = { ...init.headers, authorization: `Bearer ${token}` }
+      const response = await fetchResponse(origin + path, { ...init, headers, signal: controller.signal })
 
       if (!response.ok) throw await responseError(response)
 
-      return await response.blob()
+      return await read(response)
     } finally {
       signal.removeEventListener("abort", abort)
       this.requests.delete(controller)

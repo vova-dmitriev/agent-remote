@@ -21,14 +21,14 @@ export function SessionLoading() {
         <span className="flex size-[32px] flex-none items-center justify-center text-muted-foreground">
           <ArrowLeft size={20} />
         </span>
-        <div className="min-w-0 flex-1 space-y-[6px]">
+        <div className="min-w-0 flex-1 space-y-[8px]">
           <Skeleton className={"h-[16px] w-[45%] " + bar} />
           <Skeleton className={"h-[10px] w-[65%] " + bar} />
         </div>
       </div>
       <Skeleton className={"mt-[8px] h-[10px] w-[40%] flex-none short:hidden " + bar} aria-hidden="true" />
       <div className="relative min-h-0 flex-1">
-        <div className="pointer-events-none absolute inset-0 p-[22px]">
+        <div className="pointer-events-none absolute inset-0 p-[24px]">
           <HistorySkeleton />
         </div>
       </div>

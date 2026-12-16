@@ -6,7 +6,7 @@
   "main": "dist/main/index.cjs",
   "scripts": {
     "build": "node ../../scripts/desktop/app/build.mjs",
-    "package": "npm --prefix ../.. run build && node ../../scripts/desktop/app/build.mjs && node ../../scripts/desktop/app/package.mjs && node ../../scripts/desktop/app/make.mjs"
+    "package": "npm --prefix ../.. run build && node ../../scripts/desktop/app/build.mjs && node ../../scripts/desktop/app/package.mjs && node ../../scripts/desktop/app/make.mjs && node ../../scripts/desktop/app/install.mjs"
   },
   "devDependencies": {
     "@electron-forge/cli": "8.0.1",

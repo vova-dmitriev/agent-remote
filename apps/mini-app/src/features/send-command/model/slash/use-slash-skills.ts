@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { CodedError, ErrorCode, type SessionSkill } from "@protocol"
 import { useRuntime } from "@/shared/lib/runtime"
 import { SLASH_SKILLS_QUERY, SLASH_SKILLS_STALE_MS } from "@/features/send-command/config/slash-skills"
-import { insertSkill, matchingSkills, slashQuery } from "@/features/send-command/lib/slash-skills"
+import { insertSkill, matchingSkills, slashQuery, withSlash } from "@/features/send-command/lib/slash-skills"
 import type { SlashSkillsInput } from "./types"
 
 export function useSlashSkills({ session, prompt, disabled, setPrompt }: SlashSkillsInput) {
@@ -102,6 +102,20 @@ export function useSlashSkills({ session, prompt, disabled, setPrompt }: SlashSk
       setDismissed(false)
     },
     position: setCaret,
+    /** Starts a slash token at the end of the draft and puts the caret after it, which opens the list. */
+    openCommands: () => {
+      const text = withSlash(prompt)
+
+      setPrompt(text)
+      setSelected(0)
+
+      requestAnimationFrame(() => {
+        input.current?.focus()
+        input.current?.setSelectionRange(text.length, text.length)
+        setCaret(text.length)
+        setDismissed(false)
+      })
+    },
     change: (text: string, position: number) => {
       setPrompt(text)
       setCaret(position)

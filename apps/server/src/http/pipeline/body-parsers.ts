@@ -15,3 +15,7 @@ export const jsonBodyParser = (): RequestHandler =>
 /** Raw bytes whatever the Content-Type, up to the attachment limit, without decompressing. */
 export const rawAttachmentParser = (): RequestHandler =>
   platformExpress.raw({ type: () => true, limit: MAX_ATTACHMENT_BYTES, inflate: false });
+
+/** Raw bytes whatever the Content-Type, up to `limit`, without decompressing. */
+export const rawBodyParser = (limit: number): RequestHandler =>
+  platformExpress.raw({ type: () => true, limit, inflate: false });

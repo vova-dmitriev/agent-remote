@@ -36,3 +36,6 @@ export function insertSkill(text: string, invocation: string, caret: number) {
 
   return { text: text.slice(0, token.start) + invocation + spaced, caret: token.start + invocation.length + 1 }
 }
+
+/** The draft with a fresh slash token at its end, which opens the commands list. */
+export const withSlash = (text: string) => (text === "" || /\s$/u.test(text) ? text + "/" : text + " /")

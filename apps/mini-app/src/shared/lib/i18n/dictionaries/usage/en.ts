@@ -30,6 +30,6 @@ export const usageEN = {
   usageClearFilter: "Clear filter",
   usageUnknown: "Unknown",
   usageImporting: "Reading transcripts: {{done}} of {{total}}",
-  usageEmpty: "No agent turns in this period.",
+  usageEmpty: "No agent turns in this period",
   usageRetry: "Try again",
 } as const
